@@ -77,9 +77,6 @@ public abstract class Plant {
     public void killParasites(String parasite) {
         this.attackedBy.remove(parasite);
     }
-    public void printPlantHealth() {
-        System.out.println(this.name + " has " + this.moistureLevel+" / " + this.waterRequirement + " moisture level" );
-    }
 
     public double getMoistureLevelIndex() {
         return (double)this.moistureLevel / this.waterRequirement;

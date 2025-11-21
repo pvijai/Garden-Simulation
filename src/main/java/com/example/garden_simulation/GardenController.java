@@ -7,7 +7,6 @@ import com.example.garden_simulation.garden.watering_system.WaterSystem;
 import javafx.application.Application;
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
-import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.GridPane;
@@ -26,7 +25,6 @@ public class GardenController extends Application {
 
     private static final int CELL_SIZE = 60;
     private static final Logger logger = LogManager.getLogger(GardenController.class);
-
     private Garden garden;
     private GridPane grid;
     private HealthMonitor monitor;
@@ -55,11 +53,15 @@ public class GardenController extends Application {
 
     public void initializeGarden()throws IOException{
         logger.info("initializeGarden method is invoked");
-        garden = new Garden(100, 100);
+        garden = new Garden(8, 8);
         waterSystem=new WaterSystem(garden);
         //Initially load the garden from CSV file
         Plant[][]  plants = garden.loadFromCsv();
         refreshGrid(plants);
+        // Wire UI refresh to run after each non-blocking tick
+        waterSystem.setOnTickUi(() -> refreshGrid(garden.getGardenArray()));
+        // Start the background tick
+        waterSystem.startConsumption();
     }
     private VBox createPlantNode(Plant p) {
         ImageView icon = new ImageView(getIconForPlant(p));
@@ -69,9 +71,13 @@ public class GardenController extends Application {
         ProgressBar healthBar = new ProgressBar(p.getHealthIndex());
         healthBar.setPrefWidth(40);
         healthBar.setStyle("-fx-accent: green;");
+        ProgressBar waterBar = new ProgressBar(p.getMoistureLevelIndex());
+        waterBar.setPrefWidth(40);
+        waterBar.setPrefHeight(20);
+        waterBar.setStyle("-fx-accent: blue;");
 
         VBox box = new VBox(2);
-        box.getChildren().addAll(icon, healthBar);
+        box.getChildren().addAll(icon, healthBar, waterBar);
         box.setOnMouseClicked(e -> monitor.showInfo(p));
 
         return box;
@@ -140,4 +146,11 @@ public class GardenController extends Application {
         ));
     }
 
+    @Override
+    public void stop() {
+        // Ensure background tasks are shut down when the app exits
+        if (waterSystem != null) {
+            waterSystem.stopThread();
+        }
+    }
 }
