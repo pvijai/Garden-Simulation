@@ -11,11 +11,14 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 
 import javafx.util.Duration;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class RainController {
+    private static final Logger logger = LogManager.getLogger(RainController.class);
 
     private GardenController gardenController;
     private BorderPane rootPane;
@@ -69,6 +72,7 @@ public class RainController {
             rainAnimation.stop();
             rainLayer.getChildren().clear();
         }));
+        logger.info("Rain has stopped.");
         stopTimeline.setCycleCount(1);
         stopTimeline.play();
     }
@@ -79,6 +83,7 @@ public class RainController {
     }
     private void applyRainEffect() {
         waterSystem.waterByRain(5);
+        waterSystem.removeExcessWater();
         gardenController.refreshGrid(garden.getGardenArray());
     }
 

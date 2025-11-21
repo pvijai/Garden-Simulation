@@ -79,7 +79,7 @@ public class GardenController extends Application {
         waterBar.setStyle("-fx-accent: blue;");
 
         VBox box = new VBox(2);
-        box.getChildren().addAll(icon, healthBar);
+        box.getChildren().addAll(icon, healthBar, waterBar);
         box.setOnMouseClicked(e -> monitor.showInfo(p));
 
         return box;

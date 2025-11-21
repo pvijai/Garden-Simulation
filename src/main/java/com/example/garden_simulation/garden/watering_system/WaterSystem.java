@@ -22,6 +22,7 @@ public class WaterSystem {
     // A scheduled future handler for each scheduled job
     private ScheduledFuture<?> tickHandleWaterConsumption;
     private ScheduledFuture<?> tickHandleWaterRunning;
+    private ScheduledFuture<?> tickHandleDrynessCheck;
 
     // To refresh UI after each tick
     private Runnable onTickUi;
@@ -58,7 +59,6 @@ public class WaterSystem {
         if (onTickUi != null) {
             Platform.runLater(onTickUi);
         }
-
     }
 
     // Start background ticking
@@ -73,13 +73,21 @@ public class WaterSystem {
 
         //change to 10 minutes to consume 1/6 water per plant for simulation
         tickHandleWaterConsumption = scheduler.scheduleAtFixedRate(
-            this::safeWaterConsumptionTick, 0, 10, TimeUnit.SECONDS
+            this::safeWaterConsumptionTick, 0, 10, TimeUnit.MINUTES
         );
         //change to 60 minutes to simulate daily sprinklers running for simulation
         tickHandleWaterRunning = scheduler.scheduleAtFixedRate(
-                this::safeWaterRunTick, 0, 60, TimeUnit.SECONDS
+                this::safeWaterRunTick, 0, 60, TimeUnit.MINUTES
         );
         logger.info("Started water consumption in background");
+
+        //checks every minute, if the mositure level is below 2 units
+        tickHandleDrynessCheck = scheduler.scheduleAtFixedRate(
+                this::safeDrynessCheckTick,
+                0,
+                1, TimeUnit.MINUTES
+        );
+        logger.info("Sprinkler system runs for 15 seconds");
     }
 
     // Stop background ticking
@@ -97,8 +105,13 @@ public class WaterSystem {
             scheduler = null;
         }
         logger.info("Stopped water consumption");
-    }
 
+        if (tickHandleDrynessCheck != null) {
+            tickHandleDrynessCheck.cancel(false);
+            tickHandleDrynessCheck = null;
+        }
+        logger.info("Stopped sprinkler");
+    }
     // set a UI update runnable to be executed on JavaFX thread after each tick
     public void setOnTickUi(Runnable onTickUi) {
         this.onTickUi = onTickUi;
@@ -121,24 +134,28 @@ public class WaterSystem {
             logger.error("Error during running water sprinklers", t);
         }
     }
-    //water plants based on "getPlantWaterRequirements" method
-    public void waterDryPlants() {
-        logger.info("Auto water dry plants");
+   //sprinler system
+   private void safeDrynessCheckTick() {
+       try {
+           autoWaterLowPlants();
+       } catch (Throwable t) {
+           logger.error("Error during dryness check tick", t);
+       }
+   }
+    private void autoWaterLowPlants() {
+        logger.info("Checking for dry plants...");
 
         for (Plant plant : garden.getPlantsList()) {
             if (plant == null) continue;
 
-            if (plant.getMoistureLevel() < plant.getWaterRequirement() ) {
-                logger.info("Plant: " + plant.getName() +" "+"Water requirement: " + plant.getWaterRequirement() + " "+" Moisture level before watering: " + plant.getMoistureLevel() );
-
+            if (plant.getMoistureLevel() <=2) {
                 int waterNeeded = plant.getWaterRequirement() - plant.getMoistureLevel();
-                if (waterNeeded > 0) {
-                    plant.increaseMoistureLevel(waterNeeded);
-                    logger.info("Auto-watered plant: " + plant.getName());
-                }
+                logger.info("Auto-watering " + plant.getName() + " | moisture=" + plant.getMoistureLevel() + " | Water requirement=" + plant.getWaterRequirement());
+                plant.increaseMoistureLevel(waterNeeded);
             }
-            logger.info("Plant: " + plant.getName() + " " +" Moisture level after Watering: "  + " "+plant.getMoistureLevel() );
-
+        }
+        if (onTickUi != null) {
+            Platform.runLater(onTickUi);
         }
     }
 
@@ -151,5 +168,16 @@ public class WaterSystem {
 
         }
         }
+    // reduce moisture for overwatered plants
+    public void removeExcessWater() {
+        logger.info("Remove excess water from plants which are overwatered by rainfall");
+
+        for (Plant plant : garden.getPlantsList()) {
+            if (plant.getMoistureLevel() > plant.getWaterRequirement()) {
+                int excess = plant.getMoistureLevel() - plant.getWaterRequirement();
+                plant.decreaseMoistureLevel(excess);
+            }
+        }
+    }
 
 }
