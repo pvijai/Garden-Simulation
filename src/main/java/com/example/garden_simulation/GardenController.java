@@ -13,19 +13,23 @@ import javafx.scene.layout.HBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 import javafx.stage.Stage;
-
 import java.io.IOException;
-
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 public class GardenController extends Application {
 
     private static final int CELL_SIZE = 60;
+    private static final Logger logger = LogManager.getLogger(GardenController.class);
 
     private Garden garden;
     private GridPane grid;
 
     @Override
     public void start(Stage stage) throws IOException {
+        logger.info("Starting Bloom Garden application");
+
         garden = new Garden(100, 100);
+        logger.debug("Initialized Garden ");
 
         BorderPane root = new BorderPane();
 
@@ -61,15 +65,6 @@ public class GardenController extends Application {
             refreshGrid(garden.getGardenArray());
         });
 
-       /* fertilizeBtn.setOnAction(e -> {
-            garden.increaseHealthAll(0.1); // example method
-            refreshGrid(garden.getGardenArray());
-        });
-
-        growBtn.setOnAction(e -> {
-            garden.simulateGrowthTick(); // example method
-            refreshGrid(garden.getGardenArray());
-        });*/
 
         box.getChildren().addAll(waterBtn, fertilizeBtn, growBtn);
         return box;
