@@ -129,7 +129,7 @@ public class WaterSystem {
             if (plant == null) continue;
 
             if (plant.getMoistureLevel() < plant.getWaterRequirement() ) {
-                logger.info("Plant: " + plant.getName() +" "+"Water requirement: " + plant.getWaterRequirement() + " "+" Moisture level before watering: " + plant.getMoistureLevel() + "");
+                logger.info("Plant: " + plant.getName() +" "+"Water requirement: " + plant.getWaterRequirement() + " "+" Moisture level before watering: " + plant.getMoistureLevel() );
 
                 int waterNeeded = plant.getWaterRequirement() - plant.getMoistureLevel();
                 if (waterNeeded > 0) {
@@ -137,14 +137,19 @@ public class WaterSystem {
                     logger.info("Auto-watered plant: " + plant.getName());
                 }
             }
-            logger.info("Plant: " + plant.getName() + " " +" Moisture level after Watering: "  + " "+plant.getMoistureLevel() + "");
+            logger.info("Plant: " + plant.getName() + " " +" Moisture level after Watering: "  + " "+plant.getMoistureLevel() );
 
         }
     }
 
     //when rain is detected
-    public void waterByRain() {
+    public void waterByRain(int rainIntensity) {
         logger.info("Hey!! It is raining");
+        for(Plant plant: garden.getPlantsList()){
+                plant.increaseMoistureLevel(plant.getMoistureLevel()+rainIntensity);
+            logger.info("Plant: " + plant.getName() + " " +" Moisture level after Raining: "  + " "+plant.getMoistureLevel() +" "+"Water requirement: " + plant.getWaterRequirement() );
 
-    }
+        }
+        }
+
 }

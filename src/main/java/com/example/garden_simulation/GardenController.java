@@ -8,9 +8,7 @@ import javafx.application.Application;
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
-import javafx.scene.layout.BorderPane;
-import javafx.scene.layout.GridPane;
-import javafx.scene.layout.HBox;
+import javafx.scene.layout.*;
 import javafx.stage.Stage;
 import java.io.IOException;
 import org.apache.logging.log4j.LogManager;
@@ -20,33 +18,36 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import java.util.Objects;
 import javafx.scene.control.ProgressBar;
-import javafx.scene.layout.VBox;
+
 public class GardenController extends Application {
 
-    private static final int CELL_SIZE = 60;
     private static final Logger logger = LogManager.getLogger(GardenController.class);
+
     private Garden garden;
     private GridPane grid;
     private HealthMonitor monitor;
     private WaterSystem waterSystem;
+    private RainController rainController;
+    private BorderPane rootPane;
+
     @Override
     public void start(Stage stage) throws IOException {
         logger.info("Starting Bloom Garden application");
-        BorderPane root = new BorderPane();
-        root.setPadding(new Insets(20));
+        rootPane = new BorderPane();
+        rootPane.setPadding(new Insets(20));
         grid = new GridPane();
         grid.setPadding(new Insets(20, 20, 20, 20));
         grid.setStyle("-fx-background-color: #A67B5B;");
         grid.setHgap(10);
         grid.setVgap(10);
-        root.setCenter(grid);
+        rootPane.setCenter(grid);
 
         HBox controls = createControls();
-        root.setTop(controls);
+        rootPane.setTop(controls);
 
         initializeGarden();
 
-        stage.setScene(new Scene(root, 800, 700));
+        stage.setScene(new Scene(rootPane, 800, 700));
         stage.setTitle("Welcome to Bloom Garden");
         stage.show();
     }
@@ -55,6 +56,7 @@ public class GardenController extends Application {
         logger.info("initializeGarden method is invoked");
         garden = new Garden(8, 8);
         waterSystem=new WaterSystem(garden);
+        rainController = new RainController(this,rootPane,waterSystem,garden);
         //Initially load the garden from CSV file
         Plant[][]  plants = garden.loadFromCsv();
         refreshGrid(plants);
@@ -77,7 +79,7 @@ public class GardenController extends Application {
         waterBar.setStyle("-fx-accent: blue;");
 
         VBox box = new VBox(2);
-        box.getChildren().addAll(icon, healthBar, waterBar);
+        box.getChildren().addAll(icon, healthBar);
         box.setOnMouseClicked(e -> monitor.showInfo(p));
 
         return box;
@@ -87,19 +89,22 @@ public class GardenController extends Application {
         box.setPadding(new Insets(10));
 
         Button waterBtn = new Button("💧 Water Plants");
-        Button fertilizeBtn = new Button("🌿 Fertilize");
-        Button growBtn = new Button("🌱 Simulate Growth");
+        Button growBtn = new Button("🌱  Grow Plants");
+        Button rainBtn = new Button("⚡");
+        rainBtn.setStyle("-fx-font-size: 16px; -fx-background-radius: 5; -fx-background-color: lightblue;");
+        //water collected by plants due to rainfall
+        rainBtn.setOnAction(e -> rainController.simulateRainEvent());
 
        waterBtn.setOnAction(e -> {
            waterSystem.run();
             refreshGrid(garden.getGardenArray());
         });
-        box.getChildren().addAll(waterBtn, fertilizeBtn, growBtn);
+        box.getChildren().addAll(waterBtn, rainBtn, growBtn);
         return box;
     }
 
     //render the grid
-    private void refreshGrid(Plant[][] plants) {
+    public void refreshGrid(Plant[][] plants) {
         grid.getChildren().clear();
 
         int rowCount = plants.length;
@@ -145,7 +150,9 @@ public class GardenController extends Application {
                 getClass().getResourceAsStream("/" + file)
         ));
     }
-
+    public Pane getGridPane() {
+        return grid;
+    }
     @Override
     public void stop() {
         // Ensure background tasks are shut down when the app exits
