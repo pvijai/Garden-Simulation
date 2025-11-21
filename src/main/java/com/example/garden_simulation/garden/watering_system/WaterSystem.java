@@ -87,7 +87,7 @@ public class WaterSystem {
                 0,
                 1, TimeUnit.MINUTES
         );
-        logger.info("Sprinkler system runs for 15 seconds");
+        logger.info("Sprinkler system runs every minute");
     }
 
     // Stop background ticking
@@ -154,6 +154,7 @@ public class WaterSystem {
                 plant.increaseMoistureLevel(waterNeeded);
             }
         }
+        logger.info("---------------------------------------------------------------------");
         if (onTickUi != null) {
             Platform.runLater(onTickUi);
         }
@@ -164,9 +165,10 @@ public class WaterSystem {
         logger.info("Hey!! It is raining");
         for(Plant plant: garden.getPlantsList()){
                 plant.increaseMoistureLevel(plant.getMoistureLevel()+rainIntensity);
-            logger.info("Plant: " + plant.getName() + " " +" Moisture level after Raining: "  + " "+plant.getMoistureLevel() +" "+"Water requirement: " + plant.getWaterRequirement() );
+            logger.info("Plant: " + plant.getName() + " | " +" Moisture level after Raining: "  + " | "+plant.getMoistureLevel() +" | "+"Water requirement: " + plant.getWaterRequirement() );
 
         }
+        logger.info("---------------------------------------------------------------------");
         }
     // reduce moisture for overwatered plants
     public void removeExcessWater() {
@@ -176,8 +178,13 @@ public class WaterSystem {
             if (plant.getMoistureLevel() > plant.getWaterRequirement()) {
                 int excess = plant.getMoistureLevel() - plant.getWaterRequirement();
                 plant.decreaseMoistureLevel(excess);
+                logger.info("Plant: " + plant.getName() + " | " +" Moisture level "  + " "+plant.getMoistureLevel() +" | "+"Water requirement: " + plant.getWaterRequirement() );
+
             }
+
         }
+        logger.info("---------------------------------------------------------------------");
+
     }
 
 }

@@ -18,7 +18,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class RainController {
-    private static final Logger logger = LogManager.getLogger(RainController.class);
 
     private GardenController gardenController;
     private BorderPane rootPane;
@@ -72,7 +71,6 @@ public class RainController {
             rainAnimation.stop();
             rainLayer.getChildren().clear();
         }));
-        logger.info("Rain has stopped.");
         stopTimeline.setCycleCount(1);
         stopTimeline.play();
     }

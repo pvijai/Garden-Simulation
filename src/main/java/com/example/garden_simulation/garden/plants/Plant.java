@@ -85,9 +85,13 @@ public abstract class Plant {
         return 0;
     }
     public double getParasiteIndex() {
+        if (parasites == null || parasites.isEmpty()) {
+            return 1.0;
+        }
         return 1 - (double)this.attackedBy.size() / this.parasites.size();
     }
     public double getHealthIndex() {
-        return (getMoistureLevelIndex() + getHeatLevelIndex() + getParasiteIndex()) / 3;
+        double healthParam=Math.max(0,getMoistureLevelIndex() + getHeatLevelIndex() + getParasiteIndex());
+        return healthParam/3;
     }
 }
