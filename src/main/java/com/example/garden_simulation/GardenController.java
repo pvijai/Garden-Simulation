@@ -85,7 +85,7 @@ public class GardenController extends Application {
         Button growBtn = new Button("🌱 Simulate Growth");
 
        waterBtn.setOnAction(e -> {
-           waterSystem.waterAllPlants(2);
+           waterSystem.run();
             refreshGrid(garden.getGardenArray());
         });
         box.getChildren().addAll(waterBtn, fertilizeBtn, growBtn);

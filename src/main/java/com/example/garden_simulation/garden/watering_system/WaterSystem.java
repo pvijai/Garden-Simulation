@@ -14,6 +14,8 @@ public class WaterSystem {
         this.garden = garden;
     }
     public void run(){
+        logger.info("Watering all plants based on the watering requirements at the start of the day");
+
         for(Plant plant: garden.getPlantsList()){
             if(plant.getMoistureLevel() < plant.getWaterRequirement()){
                 plant.increaseMoistureLevel(plant.getWaterRequirement() - plant.getMoistureLevel());
@@ -23,17 +25,29 @@ public class WaterSystem {
     }
 
     //water plants based on "getPlantWaterRequirements" method
-    public void waterAllPlants(int waterAmount) {
-        logger.info("Manually watering all plants");
+    public void waterDryPlants() {
+        logger.info("Auto water dry plants");
 
-        for (Plant p : garden.getPlantsList()) {
-            if (p == null) continue;
+        for (Plant plant : garden.getPlantsList()) {
+            if (plant == null) continue;
 
-            int remainingWater = p.getWaterRequirement() - p.getMoistureLevel();
-            if (remainingWater > 0) {
-                int actualWater = Math.min(waterAmount, remainingWater);
-                p.increaseMoistureLevel(actualWater);
+            if (plant.getMoistureLevel() < plant.getWaterRequirement() ) {
+                logger.info("Plant: " + plant.getName() +" "+"Water requirement: " + plant.getWaterRequirement() + " "+" Moisture level before watering: " + plant.getMoistureLevel() + "");
+
+                int waterNeeded = plant.getWaterRequirement() - plant.getMoistureLevel();
+                if (waterNeeded > 0) {
+                    plant.increaseMoistureLevel(waterNeeded);
+                    logger.info("Auto-watered plant: " + plant.getName());
+                }
             }
+            logger.info("Plant: " + plant.getName() + " " +" Moisture level after Watering: "  + " "+plant.getMoistureLevel() + "");
+
         }
+    }
+
+    //when rain is detected
+    public void waterByRain() {
+        logger.info("Hey!! It is raining");
+
     }
 }
