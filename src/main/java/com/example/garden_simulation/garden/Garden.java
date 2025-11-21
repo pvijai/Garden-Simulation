@@ -21,7 +21,7 @@ public class Garden {
     }
 
 
-    public void loadFromCsv() throws IOException {
+    public Plant[][] loadFromCsv() throws IOException {
         try (BufferedReader br = Files.newBufferedReader(Path.of("src/main/java/com/example/garden_simulation/garden/plants/plants.csv"))) {
             String line;
 
@@ -60,6 +60,7 @@ public class Garden {
                 }
             }
         }
+        return garden;
     }
 
     public List<String> getPlantNames() {
@@ -84,6 +85,22 @@ public class Garden {
         }
         return plantWaterRequirements;
     }
+    //water plants based on "getPlantWaterRequirements" method
+    public void waterAllPlants(int waterAmount) {
+        for (int i = 0; i < width; i++) {
+            for (int j = 0; j < length; j++) {
+                Plant p = garden[i][j];
+                if (p != null) {
+                    int remainingWater = p.getWaterRequirement() - p.getMoistureLevel();
+                    if (remainingWater > 0) {
+                        int actualWater = Math.min(waterAmount, remainingWater);
+                        p.increaseMoistureLevel(actualWater);
+                    }
+                }
+            }
+        }
+    }
+
     public List<List<String>> getPlantParasites(){
         List<List<String>> plantParasites = new ArrayList<>();
         for (int i = 0; i < width; i++) {
@@ -110,6 +127,9 @@ public class Garden {
         map.put("waterRequirements", getPlantWaterRequirements());
         map.put("parasites", getPlantParasites());
         return map;
+    }
+    public Plant[][] getGardenArray() {
+        return this.garden;
     }
     public void printGarden() {
         for (int i = 0; i < width; i++) {
