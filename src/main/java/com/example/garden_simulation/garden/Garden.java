@@ -1,5 +1,8 @@
 package com.example.garden_simulation.garden;
+import com.example.garden_simulation.GardenController;
 import com.example.garden_simulation.garden.plants.*;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -11,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 
 public class Garden {
+    private static final Logger logger = LogManager.getLogger(Garden.class);
     private final int width;
     private final int length;
     private final Plant[][] garden;
@@ -22,6 +26,7 @@ public class Garden {
 
 
     public Plant[][] loadFromCsv() throws IOException {
+        logger.info("Loading plants...");
         try (BufferedReader br = Files.newBufferedReader(Path.of("src/main/java/com/example/garden_simulation/garden/plants/plants.csv"))) {
             String line;
 
@@ -84,21 +89,6 @@ public class Garden {
             }
         }
         return plantWaterRequirements;
-    }
-    //water plants based on "getPlantWaterRequirements" method
-    public void waterAllPlants(int waterAmount) {
-        for (int i = 0; i < width; i++) {
-            for (int j = 0; j < length; j++) {
-                Plant p = garden[i][j];
-                if (p != null) {
-                    int remainingWater = p.getWaterRequirement() - p.getMoistureLevel();
-                    if (remainingWater > 0) {
-                        int actualWater = Math.min(waterAmount, remainingWater);
-                        p.increaseMoistureLevel(actualWater);
-                    }
-                }
-            }
-        }
     }
 
     public List<List<String>> getPlantParasites(){
