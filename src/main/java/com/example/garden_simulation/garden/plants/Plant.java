@@ -11,7 +11,6 @@ public abstract class Plant {
     private final List<String> attackedBy;
     private int moistureLevel;
     final private int waterRequirement;
-
     final private int minTemperature;
     final private int maxTemperature;
 
@@ -86,12 +85,28 @@ public abstract class Plant {
     }
     public double getParasiteIndex() {
         if (parasites == null || parasites.isEmpty()) {
-            return 1.0;
+            return 0.0;
         }
         return 1 - (double)this.attackedBy.size() / this.parasites.size();
     }
     public double getHealthIndex() {
         double healthParam=Math.max(0,getMoistureLevelIndex() + getHeatLevelIndex() + getParasiteIndex());
         return healthParam/3;
+    }
+    // Return parasites affecting this plant
+    public List<String> getActivePests() {
+        return attackedBy;
+    }
+
+    // Mark a parasite as active on this plant
+    public void setAffectedByParasite(String parasite) {
+        if (!attackedBy.contains(parasite)) {
+            attackedBy.add(parasite);
+        }
+    }
+
+    // Remove parasite effect
+    public void removeActiveParasite(String parasite) {
+        attackedBy.remove(parasite);
     }
 }

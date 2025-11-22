@@ -3,7 +3,6 @@ module com.example.garden_simulation {
     requires javafx.fxml;
     requires org.apache.logging.log4j;
     requires javafx.graphics;
-
     opens com.example.garden_simulation to javafx.fxml;
     exports com.example.garden_simulation;
 }

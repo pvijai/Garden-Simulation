@@ -17,7 +17,7 @@ public class Garden {
     private final int width;
     private final int length;
     private final Plant[][] gardenPlants;
-
+    public List<String> parasiteDictionary;
     public Plant[][] getGardenPlants() {
         return gardenPlants;
     }
@@ -25,11 +25,9 @@ public class Garden {
     public Garden(int width, int length) {
         this.width = width;
         this.length = length;
+        parasiteDictionary=new ArrayList<>();
         this.gardenPlants = new Plant[width][length];
     }
-
-
-
 
     public void loadFromCsv() throws IOException {
         logger.info("Loading plants...");
@@ -55,6 +53,13 @@ public class Garden {
                         ? new ArrayList<>() :
                         List.of(parasitesString.split(";"));
 
+                // Add each parasite only if not already in the dictionary
+                for (String parasite : parasites) {
+                    parasite = parasite.trim();
+                    if (!parasite.isEmpty() && !parasiteDictionary.contains(parasite)) {
+                        parasiteDictionary.add(parasite);
+                    }
+                }
                 switch (type) {
                     case "Tree":
                         gardenPlants[x][y] = new Tree(x,y,name, parasites, requiredWaterPerDay, minTemp, maxTemp);

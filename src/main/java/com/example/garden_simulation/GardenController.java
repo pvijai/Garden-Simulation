@@ -4,6 +4,7 @@ import com.example.garden_simulation.garden.Garden;
 import com.example.garden_simulation.garden.HealthMonitor;
 import com.example.garden_simulation.garden.plants.Plant;
 import com.example.garden_simulation.garden.watering_system.WaterSystem;
+import javafx.animation.TranslateTransition;
 import javafx.application.Application;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -13,11 +14,16 @@ import javafx.scene.control.Button;
 import javafx.scene.layout.*;
 import javafx.stage.Stage;
 import java.io.IOException;
+
+import javafx.util.Duration;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Objects;
 import javafx.scene.control.ProgressBar;
 
@@ -30,6 +36,7 @@ public class GardenController extends Application {
     private HealthMonitor monitor;
     private WaterSystem waterSystem;
     private RainController rainController;
+    private PestController pestController;
     private BorderPane rootPane;
 
     @Override
@@ -49,7 +56,7 @@ public class GardenController extends Application {
 
         initializeGarden();
 
-        stage.setScene(new Scene(rootPane, 800, 700));
+        stage.setScene(new Scene(rootPane, 800, 800));
         stage.setTitle("Welcome to Bloom Garden");
         stage.show();
     }
@@ -59,6 +66,7 @@ public class GardenController extends Application {
         garden = new Garden(8, 8);
         waterSystem=new WaterSystem(garden);
         rainController = new RainController(this,rootPane,waterSystem,garden);
+        pestController=new PestController(this,garden);
         //Initially load the garden from CSV file
         garden.loadFromCsv();
         refreshGrid();
@@ -89,6 +97,13 @@ public class GardenController extends Application {
 
         return holder;
     }
+    private String getParasiteColor(Plant p) {
+        double index = p.getParasiteIndex();
+
+        if (index > 0.7) return "green";
+        else if (index > 0.4) return "orange";
+        else return "red";
+    }
     private VBox createPlantNode(Plant p) {
         ImageView icon = new ImageView(getIconForPlant(p));
         icon.setFitWidth(40);
@@ -105,8 +120,8 @@ public class GardenController extends Application {
         ProgressBar parasiteBar = new ProgressBar(p.getParasiteIndex());
         parasiteBar.setPrefWidth(60);
         parasiteBar.setPrefHeight(10);
-        parasiteBar.setStyle("-fx-accent: brown;");
-
+        parasiteBar.setStyle("-fx-accent: " + getParasiteColor(p) + ";");
+        logger.info("Infestation level | " + getParasiteColor(p));
         // Left: water (vertical)
         Node waterBar = createVerticalBar(p.getMoistureLevelIndex(), "blue");
 
@@ -235,7 +250,17 @@ public class GardenController extends Application {
                 int minT = minTempSpinner.getValue();
                 int maxT = maxTempSpinner.getValue();
                 String parasites = parasitesField.getText().trim(); // may be empty
-
+                // Add new parasites to the master dictionary
+                if (!parasites.equalsIgnoreCase("none") && !parasites.isEmpty()) {
+                    String[] parasiteArray = parasites.split(";");
+                    for (String parasite : parasiteArray) {
+                        parasite = parasite.trim();
+                        if (!parasite.isEmpty() && !garden.parasiteDictionary.contains(parasite)) {
+                            logger.info("Adding the parasite to the dictionary if it doesn't exist");
+                            garden.parasiteDictionary.add(parasite);
+                        }
+                    }
+                }
                 return garden.createPlantFromInput(name, type, waterReq, minT, maxT, parasites, x, y);
             }
             return null;
@@ -254,20 +279,20 @@ public class GardenController extends Application {
         box.setPadding(new Insets(10));
 
         Button waterBtn = new Button("💧 Water Plants");
-        Button growBtn = new Button("🌱  Grow Plants");
+        Button parasiteBtn = new Button("🪲  Pest Attack!");
         Button rainBtn = new Button("⚡");
         rainBtn.setStyle("-fx-font-size: 16px; -fx-background-radius: 5; -fx-background-color: lightblue;");
         //water collected by plants due to rainfall
         rainBtn.setOnAction(e -> rainController.simulateRainEvent());
 
+         parasiteBtn.setOnAction(e->pestController.showParasiteDialog());
        waterBtn.setOnAction(e -> {
            waterSystem.run();
             refreshGrid();
         });
-        box.getChildren().addAll(waterBtn, rainBtn, growBtn);
+        box.getChildren().addAll(waterBtn, rainBtn, parasiteBtn);
         return box;
     }
-
     //render the grid
     public void refreshGrid() {
         grid.getChildren().clear();
@@ -297,6 +322,7 @@ public class GardenController extends Application {
             }
         }
     }
+
     private Image getIconForPlant(Plant p) {
         String className = p.getClass().getSimpleName().toLowerCase();
         String file;
