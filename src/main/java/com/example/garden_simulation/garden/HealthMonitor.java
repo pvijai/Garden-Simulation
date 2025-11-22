@@ -22,7 +22,8 @@ public class HealthMonitor {
         alert.setHeaderText(p.getName());
         alert.setContentText(
                 "Moisture: " + p.getMoistureLevel() + "/" + p.getWaterRequirement() + "\n" +
-                        "Parasites: " + p.getAttackedBy() + "\n" +
+                        "Vulnerabilities: " + p.getParasites() + "\n" +
+                        "AttackedBy: " + p.getAttackedBy() + "\n" +
                         "Health Index: " + p.getHealthIndex()
         );
         alert.show();

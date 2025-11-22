@@ -82,7 +82,7 @@ public class RainController {
     private void applyRainEffect() {
         waterSystem.waterByRain(5);
         waterSystem.removeExcessWater();
-        gardenController.refreshGrid(garden.getGardenArray());
+        gardenController.refreshGrid();
     }
 
 

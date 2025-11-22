@@ -1,5 +1,4 @@
 package com.example.garden_simulation.garden;
-import com.example.garden_simulation.GardenController;
 import com.example.garden_simulation.garden.plants.*;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -17,15 +16,22 @@ public class Garden {
     private static final Logger logger = LogManager.getLogger(Garden.class);
     private final int width;
     private final int length;
-    private final Plant[][] garden;
+    private final Plant[][] gardenPlants;
+
+    public Plant[][] getGardenPlants() {
+        return gardenPlants;
+    }
+
     public Garden(int width, int length) {
         this.width = width;
         this.length = length;
-        this.garden = new Plant[width][length];
+        this.gardenPlants = new Plant[width][length];
     }
 
 
-    public Plant[][] loadFromCsv() throws IOException {
+
+
+    public void loadFromCsv() throws IOException {
         logger.info("Loading plants...");
         try (BufferedReader br = Files.newBufferedReader(Path.of("src/main/java/com/example/garden_simulation/garden/plants/plants.csv"))) {
             String line;
@@ -51,29 +57,28 @@ public class Garden {
 
                 switch (type) {
                     case "Tree":
-                        garden[x][y] = new Tree(x,y,name, parasites, requiredWaterPerDay, minTemp, maxTemp);
+                        gardenPlants[x][y] = new Tree(x,y,name, parasites, requiredWaterPerDay, minTemp, maxTemp);
                         break;
                     case "Flower":
-                        garden[x][y] = new Flower(x,y,name, parasites, requiredWaterPerDay, minTemp, maxTemp);
+                        gardenPlants[x][y] = new Flower(x,y,name, parasites, requiredWaterPerDay, minTemp, maxTemp);
                         break;
                     case "Bush":
-                        garden[x][y] = new Bush(x,y,name, parasites, requiredWaterPerDay, minTemp, maxTemp);
+                        gardenPlants[x][y] = new Bush(x,y,name, parasites, requiredWaterPerDay, minTemp, maxTemp);
                         break;
                     case "Grass":
-                        garden[x][y] = new Grass(x,y,name, parasites, requiredWaterPerDay, minTemp, maxTemp);
+                        gardenPlants[x][y] = new Grass(x,y,name, parasites, requiredWaterPerDay, minTemp, maxTemp);
                         break;
                 }
             }
         }
-        return garden;
     }
 
     public List<String> getPlantNames() {
         List<String> plantNames = new ArrayList<>();
         for (int i = 0; i < width; i++) {
             for (int j = 0; j < length; j++) {
-                if (garden[i][j] != null) {
-                    plantNames.add(garden[i][j].getName());
+                if (gardenPlants[i][j] != null) {
+                    plantNames.add(gardenPlants[i][j].getName());
                 }
             }
         }
@@ -83,8 +88,8 @@ public class Garden {
         List<Integer> plantWaterRequirements = new ArrayList<>();
         for (int i = 0; i < width; i++) {
             for (int j = 0; j < length; j++) {
-                if (garden[i][j] != null) {
-                    plantWaterRequirements.add(garden[i][j].getWaterRequirement());
+                if (gardenPlants[i][j] != null) {
+                    plantWaterRequirements.add(gardenPlants[i][j].getWaterRequirement());
                 }
             }
         }
@@ -95,8 +100,8 @@ public class Garden {
         List<List<String>> plantParasites = new ArrayList<>();
         for (int i = 0; i < width; i++) {
             for (int j = 0; j < length; j++) {
-                if (garden[i][j] != null) {
-                    plantParasites.add(garden[i][j].getParasites());
+                if (gardenPlants[i][j] != null) {
+                    plantParasites.add(gardenPlants[i][j].getParasites());
                 }
             }
         }
@@ -119,13 +124,13 @@ public class Garden {
         return map;
     }
     public Plant[][] getGardenArray() {
-        return this.garden;
+        return this.gardenPlants;
     }
     public void printGarden() {
         for (int i = 0; i < width; i++) {
             for (int j = 0; j < length; j++) {
-                if (garden[i][j] != null) {
-                    System.out.print(garden[i][j].getName() + " ");
+                if (gardenPlants[i][j] != null) {
+                    System.out.print(gardenPlants[i][j].getName() + " ");
                 } else {
                     System.out.print("    ");
                 }
@@ -137,11 +142,37 @@ public class Garden {
         List<Plant> plants = new ArrayList<>();
         for (int i = 0; i < width; i++) {
             for (int j = 0; j < length; j++) {
-                if (garden[i][j] != null) {
-                    plants.add(garden[i][j]);
+                if (gardenPlants[i][j] != null) {
+                    plants.add(gardenPlants[i][j]);
                 }
             }
         }
         return plants;
+    }
+
+    public Plant createPlantFromInput(
+            String name, String type, int waterReq,
+            int minTemp, int maxTemp, String parasites,
+            int x, int y
+    ) {
+        List<String> parasitesList = new ArrayList<>();
+        if (!parasites.isEmpty() && !parasites.equalsIgnoreCase("none")) {
+            for (String p : parasites.split(";")) {
+                String t = p.trim();
+                if (!t.isEmpty()) parasitesList.add(t);
+            }
+        }
+
+        return switch (type.toLowerCase()) {
+            case "flower" -> new Flower(x, y, name, parasitesList, waterReq, minTemp, maxTemp);
+            case "tree" -> new Tree(x, y, name, parasitesList, waterReq, minTemp, maxTemp);
+            case "bush" -> new Bush(x, y, name, parasitesList, waterReq, minTemp, maxTemp);
+            case "grass" -> new Grass(x, y, name, parasitesList, waterReq, minTemp, maxTemp);
+            default -> throw new IllegalArgumentException("Unknown plant type: " + type);
+        };
+    }
+
+    public void putPlant(Plant plant) {
+        gardenPlants[plant.getX()][plant.getY()] = plant;
     }
 }
