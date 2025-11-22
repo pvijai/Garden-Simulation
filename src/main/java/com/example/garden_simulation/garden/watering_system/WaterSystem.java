@@ -31,7 +31,7 @@ public class WaterSystem {
         this.garden = garden;
     }
     public void run(){
-        logger.info("Watering all plants based on the watering requirements at the start of the day");
+        logger.info("Watering all plants based on the watering requirements");
 
         for(Plant plant: garden.getPlantsList()){
             if(plant.getMoistureLevel() < plant.getWaterRequirement()){
@@ -44,6 +44,8 @@ public class WaterSystem {
     // Non-blocking consumption; called by background scheduler
     private void consumeWater() {
         // snapshot to avoid concurrent modification if plants are added/removed while ticking
+        logger.info("Consuming 1/6th of water per plant");
+
         List<Plant> plants = new ArrayList<>(garden.getPlantsList());
         for (Plant plant : plants) {
             int perTick = Math.max(1, plant.getWaterRequirement() / 6); // 6 equal parts; at least 1
@@ -52,10 +54,12 @@ public class WaterSystem {
             if (consume > 0) {
                 plant.decreaseMoistureLevel(consume);
             }
+            logger.info(plant.getName() + " | moisture=" + plant.getMoistureLevel() + " | Water requirement=" + plant.getWaterRequirement());
+
         }
+        logger.info("---------------------------------------------------------------------");
         logger.debug("Per-tick water consumption (1/6 requirement) applied");
 
-        // Optional UI update or other action on JavaFX thread
         if (onTickUi != null) {
             Platform.runLater(onTickUi);
         }
