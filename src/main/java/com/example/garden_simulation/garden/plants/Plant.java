@@ -13,6 +13,7 @@ public abstract class Plant {
     final private int waterRequirement;
     final private int minTemperature;
     final private int maxTemperature;
+    private double heatIndex;
 
     public Plant(int x, int y, String name, List<String> parasites, int waterRequirement, int minTemperature, int maxTemperature) {
         this.x = x;
@@ -23,6 +24,7 @@ public abstract class Plant {
         this.minTemperature = minTemperature;
         this.maxTemperature = maxTemperature;
         this.moistureLevel = 0; //water plants once they are planted
+        this.heatIndex = 1; //plant is initially unaffected by temperature
         this.attackedBy = new ArrayList<>(); //all plants start healthy
     }
     public int getX() {
@@ -80,8 +82,9 @@ public abstract class Plant {
     public double getMoistureLevelIndex() {
         return (double)this.moistureLevel / this.waterRequirement;
     }
+    public void setHeatIndex(double heatIndex) {this.heatIndex = heatIndex;}
     public double getHeatLevelIndex() {
-        return 0;
+        return heatIndex;
     }
     public double getParasiteIndex() {
         if (parasites == null || parasites.isEmpty()) {

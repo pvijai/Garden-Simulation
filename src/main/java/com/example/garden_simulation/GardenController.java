@@ -37,6 +37,7 @@ public class GardenController extends Application {
     private WaterSystem waterSystem;
     private RainController rainController;
     private PestController pestController;
+    private TempController tempController;
     private BorderPane rootPane;
     private  Map<Plant, ProgressBar> parasiteBars;
 
@@ -47,7 +48,7 @@ public class GardenController extends Application {
         rootPane.setPadding(new Insets(20));
         grid = new GridPane();
         grid.setPadding(new Insets(20, 20, 20, 20));
-        grid.setStyle("-fx-background-color: #A67B5B;");
+        grid.setStyle("-fx-background-color: #006400;");
         grid.setHgap(10);
         grid.setVgap(10);
         rootPane.setCenter(grid);
@@ -69,6 +70,7 @@ public class GardenController extends Application {
         rainController = new RainController(this,rootPane,waterSystem,garden);
         parasiteBars = new HashMap<>();
         pestController=new PestController(this,garden,parasiteBars);
+        tempController = new TempController(this, garden, grid);
 
         //Initially load the garden from CSV file
         garden.loadFromCsv();
@@ -286,6 +288,7 @@ public class GardenController extends Application {
         Button waterBtn = new Button("💧 Water Plants");
         Button parasiteBtn = new Button("🪲  Pest Attack!");
         Button rainBtn = new Button("⚡");
+        Button tempBtn = new Button("🌡️ Set Temperature");
         rainBtn.setStyle("-fx-font-size: 16px; -fx-background-radius: 5; -fx-background-color: lightblue;");
         //water collected by plants due to rainfall
         rainBtn.setOnAction(e -> rainController.simulateRainEvent());
@@ -295,7 +298,8 @@ public class GardenController extends Application {
            waterSystem.run();
             refreshGrid();
         });
-        box.getChildren().addAll(waterBtn, rainBtn, parasiteBtn);
+        tempBtn.setOnAction(e -> tempController.showTemperatureDialog());
+        box.getChildren().addAll(waterBtn, rainBtn, parasiteBtn, tempBtn);
         return box;
     }
     //render the grid
@@ -360,6 +364,9 @@ public class GardenController extends Application {
         // Ensure background tasks are shut down when the app exits
         if (waterSystem != null) {
             waterSystem.stopThread();
+        }
+        if (tempController != null) {
+            tempController.stop();
         }
     }
 }
