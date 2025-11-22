@@ -8,7 +8,7 @@ public abstract class Plant {
     final private int y;
     final private String name;
     final private List<String> parasites;
-    private final List<String> attackedBy;
+    public final List<String> attackedBy;
     private int moistureLevel;
     final private int waterRequirement;
     final private int minTemperature;

@@ -38,6 +38,7 @@ public class GardenController extends Application {
     private RainController rainController;
     private PestController pestController;
     private BorderPane rootPane;
+    private  Map<Plant, ProgressBar> parasiteBars;
 
     @Override
     public void start(Stage stage) throws IOException {
@@ -66,7 +67,9 @@ public class GardenController extends Application {
         garden = new Garden(8, 8);
         waterSystem=new WaterSystem(garden);
         rainController = new RainController(this,rootPane,waterSystem,garden);
-        pestController=new PestController(this,garden);
+        parasiteBars = new HashMap<>();
+        pestController=new PestController(this,garden,parasiteBars);
+
         //Initially load the garden from CSV file
         garden.loadFromCsv();
         refreshGrid();
@@ -97,7 +100,7 @@ public class GardenController extends Application {
 
         return holder;
     }
-    private String getParasiteColor(Plant p) {
+    public String getParasiteColor(Plant p) {
         double index = p.getParasiteIndex();
 
         if (index > 0.7) return "green";
@@ -121,7 +124,9 @@ public class GardenController extends Application {
         parasiteBar.setPrefWidth(60);
         parasiteBar.setPrefHeight(10);
         parasiteBar.setStyle("-fx-accent: " + getParasiteColor(p) + ";");
-        logger.info("Infestation level | " + getParasiteColor(p));
+        // store the bar for later updates
+        parasiteBars.put(p, parasiteBar);
+
         // Left: water (vertical)
         Node waterBar = createVerticalBar(p.getMoistureLevelIndex(), "blue");
 

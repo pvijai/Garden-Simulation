@@ -7,6 +7,7 @@ import javafx.collections.FXCollections;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.ListView;
+import javafx.scene.control.ProgressBar;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.VBox;
 import org.apache.logging.log4j.LogManager;
@@ -14,15 +15,17 @@ import org.apache.logging.log4j.Logger;
 import javafx.geometry.Insets;
 
 import java.util.List;
+import java.util.Map;
 
 public class PestController {
     private static final Logger logger = LogManager.getLogger(PestController.class);
     private GardenController gardenController;
     private Garden garden;
-
-    public PestController(GardenController gardenController, Garden garden) {
+    private Map<Plant, ProgressBar> parasiteBars;
+    public PestController(GardenController gardenController, Garden garden,Map<Plant, ProgressBar> parasiteBars) {
         this.gardenController = gardenController;
         this.garden=garden;
+        this.parasiteBars=parasiteBars;
     }
     public void showParasiteDialog() {
         List<String> parasiteList = garden.parasiteDictionary;
@@ -57,6 +60,18 @@ public class PestController {
             if (selectedParasite != null && !selectedParasite.isEmpty()) {
                 logger.info("Selected parasite to launch: {}", selectedParasite);
                 launchPest(selectedParasite);
+
+                // Update all affected plants' parasite bars
+                for (Plant p : garden.getPlantsList()) {
+                    if (p.attackedBy.contains(selectedParasite) ) {
+                        ProgressBar bar = parasiteBars.get(p);
+                        if (bar != null) {
+                            logger.info("Launching pest" + " | " +gardenController.getParasiteColor(p) );
+
+                            bar.setStyle("-fx-accent: " + gardenController.getParasiteColor(p) + ";");
+                        }
+                    }
+                }
             }
         });
     }
