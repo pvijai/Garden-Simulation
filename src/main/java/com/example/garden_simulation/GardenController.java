@@ -4,28 +4,30 @@ import com.example.garden_simulation.garden.Garden;
 import com.example.garden_simulation.garden.HealthMonitor;
 import com.example.garden_simulation.garden.plants.Plant;
 import com.example.garden_simulation.garden.watering_system.WaterSystem;
-import javafx.animation.TranslateTransition;
+import com.example.garden_simulation.ui_utilities.GradientProgressBar;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
 import javafx.application.Application;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.stage.Stage;
-import java.io.IOException;
-
-import javafx.util.Duration;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
-
+import java.io.IOException;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
-import javafx.scene.control.ProgressBar;
+import java.util.concurrent.atomic.AtomicInteger;
 
 public class GardenController extends Application {
 
@@ -39,7 +41,17 @@ public class GardenController extends Application {
     private PestController pestController;
     private TempController tempController;
     private BorderPane rootPane;
-    private  Map<Plant, ProgressBar> parasiteBars;
+    private Map<Plant, GradientProgressBar> parasiteBars;
+
+    // parameters for the simulation clock
+    private Label runtimeLabel;
+    private Label dayLabel;
+
+    private Instant simStart;
+    private final AtomicInteger consumptionTicks = new AtomicInteger(0);
+    private final AtomicInteger simulatedDays = new AtomicInteger(0);
+
+    private Timeline runtimeTimeline;
 
     @Override
     public void start(Stage stage) throws IOException {
@@ -63,13 +75,13 @@ public class GardenController extends Application {
         stage.show();
     }
 
-    public void initializeGarden()throws IOException{
+    public void initializeGarden() throws IOException {
         logger.info("initializeGarden method is invoked");
         garden = new Garden(8, 8);
-        waterSystem=new WaterSystem(garden);
-        rainController = new RainController(this,rootPane,waterSystem,garden);
+        waterSystem = new WaterSystem(garden);
+        rainController = new RainController(this, rootPane, waterSystem, garden);
         parasiteBars = new HashMap<>();
-        pestController=new PestController(this,garden,parasiteBars);
+        pestController = new PestController(this, garden, parasiteBars);
         tempController = new TempController(this, garden, grid);
 
         //Initially load the garden from CSV file
@@ -79,29 +91,41 @@ public class GardenController extends Application {
         waterSystem.setOnTickUi(this::refreshGrid);
         // Start the background tick
         waterSystem.startConsumption();
+        startRuntimeClock();
+
+        // count “days” based on water consumption ticks
+        waterSystem.setOnConsumptionTick(this::onWaterConsumptionTick);
+
+    }
+    private void onWaterConsumptionTick() {
+        int ticks = consumptionTicks.incrementAndGet();
+
+        // 6 ticks = 1 simulated day (because you consume 1/6 water per tick)
+        if (ticks % 6 == 0) {
+            int day = simulatedDays.incrementAndGet();
+            dayLabel.setText("Day: " + day);
+            logger.info("=== Simulated Day {} completed ===", day);
+        }
     }
 
     // Helper method to force rotation of progress bar
-    private Node createVerticalBar(double progress, String accentColor) {
-        ProgressBar bar = new ProgressBar(progress);
-        bar.setPrefWidth(40);     // length before rotation  (becomes height)
-        bar.setPrefHeight(10);     // thickness before rotation (becomes width)
-        bar.setMinWidth(40);
-        bar.setMinHeight(10);
-        bar.setMaxWidth(40);
-        bar.setMaxHeight(10);
-        bar.setRotate(-90);
-        bar.setStyle("-fx-accent: " + accentColor + ";");
+    private Node createVerticalGradientBar(double value, String gradientCss) {
+        GradientProgressBar bar = new GradientProgressBar(value, gradientCss);
+        bar.setPrefWidth(50);   // horizontal length before rotation
+        bar.setMinWidth(50);
+        bar.setMaxWidth(50);
 
-        // Fixed-size container to force size
+        bar.setRotate(-90);
+
         StackPane holder = new StackPane(bar);
-        holder.setPrefSize(10, 40);      // width, height of the vertical bar
-        holder.setMinSize(10, 40);
-        holder.setMaxSize(10, 40);
+        holder.setPrefSize(8, 50);  // skinny + tall
+        holder.setMinSize(8, 50);
+        holder.setMaxSize(8, 50);
         holder.setAlignment(Pos.CENTER);
 
         return holder;
     }
+
     public String getParasiteColor(Plant p) {
         double index = p.getParasiteIndex();
 
@@ -109,20 +133,21 @@ public class GardenController extends Application {
         else if (index > 0.4) return "orange";
         else return "red";
     }
+
     private VBox createPlantNode(Plant p) {
         ImageView icon = new ImageView(getIconForPlant(p));
         icon.setFitWidth(40);
         icon.setFitHeight(40);
         icon.setPreserveRatio(true);
 
+        final String mono = "linear-gradient(to right, #e3f2fd 0%, #1e88e5 100%)";
+
         // Bottom: health
-        ProgressBar healthBar = new ProgressBar(p.getHealthIndex());
-        healthBar.setPrefWidth(60);
-        healthBar.setPrefHeight(10);
-        healthBar.setStyle("-fx-accent: green;");
+        GradientProgressBar healthBar = new GradientProgressBar(p.getHealthIndex(), "linear-gradient(to right, #d32f2f 0%, #fbc02d 50%, #388e3c 100%)");
+        healthBar.setPrefWidth(55);
 
         // Top: parasites
-        ProgressBar parasiteBar = new ProgressBar(p.getParasiteIndex());
+        GradientProgressBar parasiteBar = new GradientProgressBar(p.getParasiteIndex(), "linear-gradient(to right, #e8d8c3 0%, #a47551 100%)");
         parasiteBar.setPrefWidth(60);
         parasiteBar.setPrefHeight(10);
         parasiteBar.setStyle("-fx-accent: " + getParasiteColor(p) + ";");
@@ -130,10 +155,9 @@ public class GardenController extends Application {
         parasiteBars.put(p, parasiteBar);
 
         // Left: water (vertical)
-        Node waterBar = createVerticalBar(p.getMoistureLevelIndex(), "blue");
-
+        Node waterBar = createVerticalGradientBar(p.getMoistureLevelIndex(), "linear-gradient(to right, #e3f2fd 0%, #1e88e5 100%)");
         // Right: heat (vertical)
-        Node heatBar = createVerticalBar(p.getHeatLevelIndex(), "orange");
+        Node heatBar = createVerticalGradientBar(p.getHeatLevelIndex(), "linear-gradient(to right, #fff8e1 0%, #f9a825 100%)");
 
         // Arrange all the bars around the picture
         BorderPane surround = new BorderPane();
@@ -158,53 +182,49 @@ public class GardenController extends Application {
         StackPane cell = new StackPane();
         cell.setPrefSize(60, 60);
         cell.setStyle("""
-        -fx-background-color: #C8A98E;
-        -fx-border-color: #6B4F2A;
-        -fx-border-width: 1;
-        -fx-background-radius: 6;
-        -fx-border-radius: 6;
-    """);
+                    -fx-background-color: #C8A98E;
+                    -fx-border-color: #6B4F2A;
+                    -fx-border-width: 1;
+                    -fx-background-radius: 6;
+                    -fx-border-radius: 6;
+                """);
 
         javafx.scene.control.Label plus = new javafx.scene.control.Label("+");
         plus.setStyle("""
-        -fx-font-size: 28px;
-        -fx-text-fill: #2F2F2F;
-        -fx-font-weight: bold;
-    """);
+                    -fx-font-size: 28px;
+                    -fx-text-fill: #2F2F2F;
+                    -fx-font-weight: bold;
+                """);
 
         cell.getChildren().add(plus);
 
         // Hover effect
-        cell.setOnMouseEntered(e ->
-                cell.setStyle("""
-                -fx-background-color: #D9BC93;
-                -fx-border-color: #6B4F2A;
-                -fx-border-width: 1;
-                -fx-background-radius: 6;
-                -fx-border-radius: 6;
-            """)
-        );
-        cell.setOnMouseExited(e ->
-                cell.setStyle("""
-                -fx-background-color: #C8A98E;
-                -fx-border-color: #6B4F2A;
-                -fx-border-width: 1;
-                -fx-background-radius: 6;
-                -fx-border-radius: 6;
-            """)
-        );
+        cell.setOnMouseEntered(e -> cell.setStyle("""
+                    -fx-background-color: #D9BC93;
+                    -fx-border-color: #6B4F2A;
+                    -fx-border-width: 1;
+                    -fx-background-radius: 6;
+                    -fx-border-radius: 6;
+                """));
+        cell.setOnMouseExited(e -> cell.setStyle("""
+                    -fx-background-color: #C8A98E;
+                    -fx-border-color: #6B4F2A;
+                    -fx-border-width: 1;
+                    -fx-background-radius: 6;
+                    -fx-border-radius: 6;
+                """));
         cell.setOnMouseClicked(e -> showAddPlantDialog(x, y));
 
         return cell;
     }
+
     private void showAddPlantDialog(int x, int y) {
 
         javafx.scene.control.Dialog<Plant> dialog = new javafx.scene.control.Dialog<>();
         dialog.setTitle("Add New Plant");
         dialog.setHeaderText("Enter plant information for spot (" + x + "," + y + ")");
 
-        javafx.scene.control.ButtonType addBtn =
-                new javafx.scene.control.ButtonType("Add Plant", javafx.scene.control.ButtonBar.ButtonData.OK_DONE);
+        javafx.scene.control.ButtonType addBtn = new javafx.scene.control.ButtonType("Add Plant", javafx.scene.control.ButtonBar.ButtonData.OK_DONE);
         dialog.getDialogPane().getButtonTypes().addAll(addBtn, javafx.scene.control.ButtonType.CANCEL);
 
         GridPane form = new GridPane();
@@ -218,16 +238,13 @@ public class GardenController extends Application {
         typeBox.getItems().addAll("Flower", "Tree", "Bush", "Grass");
         typeBox.setValue("Flower");
 
-        javafx.scene.control.Spinner<Integer> waterSpinner =
-                new javafx.scene.control.Spinner<>(6, 40, 10); // min 6 to simplify visualization
+        javafx.scene.control.Spinner<Integer> waterSpinner = new javafx.scene.control.Spinner<>(6, 40, 10); // min 6 to simplify visualization
         waterSpinner.setEditable(true);
 
-        javafx.scene.control.Spinner<Integer> minTempSpinner =
-                new javafx.scene.control.Spinner<>(30, 100, 50);
+        javafx.scene.control.Spinner<Integer> minTempSpinner = new javafx.scene.control.Spinner<>(30, 100, 50);
         minTempSpinner.setEditable(true);
 
-        javafx.scene.control.Spinner<Integer> maxTempSpinner =
-                new javafx.scene.control.Spinner<>(40, 120, 85);
+        javafx.scene.control.Spinner<Integer> maxTempSpinner = new javafx.scene.control.Spinner<>(40, 120, 85);
         maxTempSpinner.setEditable(true);
 
         javafx.scene.control.TextField parasitesField = new javafx.scene.control.TextField();
@@ -245,9 +262,7 @@ public class GardenController extends Application {
         // Disable add button until name is typed
         javafx.scene.Node okButton = dialog.getDialogPane().lookupButton(addBtn);
         okButton.setDisable(true);
-        nameField.textProperty().addListener((obs, oldV, newV) ->
-                okButton.setDisable(newV.trim().isEmpty())
-        );
+        nameField.textProperty().addListener((obs, oldV, newV) -> okButton.setDisable(newV.trim().isEmpty()));
 
         dialog.setResultConverter(btn -> {
             if (btn == addBtn) {
@@ -287,21 +302,56 @@ public class GardenController extends Application {
 
         Button waterBtn = new Button("💧 Water Plants");
         Button parasiteBtn = new Button("🪲  Pest Attack!");
-        Button rainBtn = new Button("⚡");
+        Button rainBtn = new Button("⚡ Start Raining");
         Button tempBtn = new Button("🌡️ Set Temperature");
-        rainBtn.setStyle("-fx-font-size: 16px; -fx-background-radius: 5; -fx-background-color: lightblue;");
+
         //water collected by plants due to rainfall
         rainBtn.setOnAction(e -> rainController.simulateRainEvent());
 
-         parasiteBtn.setOnAction(e->pestController.showParasiteDialog());
-       waterBtn.setOnAction(e -> {
-           waterSystem.run();
+
+        parasiteBtn.setOnAction(e -> pestController.showParasiteDialog());
+        waterBtn.setOnAction(e -> {
+            waterSystem.run();
             refreshGrid();
         });
         tempBtn.setOnAction(e -> tempController.showTemperatureDialog());
-        box.getChildren().addAll(waterBtn, rainBtn, parasiteBtn, tempBtn);
+
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+
+
+        runtimeLabel = new Label("Runtime: 00:00:00");
+        dayLabel = new Label("Day: 0");
+        HBox clockBox = new HBox(12, runtimeLabel, dayLabel);
+        clockBox.setAlignment(Pos.CENTER_RIGHT);
+        clockBox.setPadding(new Insets(0, 10, 0, 30));
+
+
+        box.getChildren().addAll(waterBtn, rainBtn, parasiteBtn, tempBtn, spacer, clockBox);
         return box;
     }
+
+    private void startRuntimeClock() {
+        simStart = Instant.now();
+
+        runtimeTimeline = new Timeline(
+                new KeyFrame(javafx.util.Duration.seconds(1), e -> updateRuntimeLabel())
+        );
+        runtimeTimeline.setCycleCount(Timeline.INDEFINITE);
+        runtimeTimeline.play();
+    }
+
+    private void updateRuntimeLabel() {
+        Duration elapsed = Duration.between(simStart, Instant.now());
+        long totalSeconds = elapsed.getSeconds();
+        long hours = totalSeconds / 3600;
+        long minutes = (totalSeconds % 3600) / 60;
+        long seconds = totalSeconds % 60;
+
+        runtimeLabel.setText(String.format("Runtime: %02d:%02d:%02d", hours, minutes, seconds));
+    }
+
+
     //render the grid
     public void refreshGrid() {
         grid.getChildren().clear();
@@ -315,8 +365,7 @@ public class GardenController extends Application {
                 Plant p = plants[i][j];
                 if (p == null) {
                     grid.add(createEmptyNode(i, j), j, i);
-                }
-                else{
+                } else {
                     monitor = new HealthMonitor(p);
                     ImageView icon = new ImageView(getIconForPlant(p));
                     icon.setFitWidth(40);
@@ -352,13 +401,15 @@ public class GardenController extends Application {
                 file = "icon/plant.png";
         }
 
-        return new Image(Objects.requireNonNull(
-                getClass().getResourceAsStream("/" + file)
-        ));
+        return new Image(Objects.requireNonNull(getClass().getResourceAsStream("/" + file)));
     }
+
+
+
     public Pane getGridPane() {
         return grid;
     }
+
     @Override
     public void stop() {
         // Ensure background tasks are shut down when the app exits
@@ -367,6 +418,9 @@ public class GardenController extends Application {
         }
         if (tempController != null) {
             tempController.stop();
+        }
+        if (runtimeTimeline != null) {
+            runtimeTimeline.stop();
         }
     }
 }

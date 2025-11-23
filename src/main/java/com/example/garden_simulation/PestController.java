@@ -3,6 +3,7 @@ package com.example.garden_simulation;
 import com.example.garden_simulation.garden.Garden;
 import com.example.garden_simulation.garden.plants.Plant;
 import com.example.garden_simulation.garden.watering_system.WaterSystem;
+import com.example.garden_simulation.ui_utilities.GradientProgressBar;
 import javafx.collections.FXCollections;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Dialog;
@@ -21,8 +22,8 @@ public class PestController {
     private static final Logger logger = LogManager.getLogger(PestController.class);
     private GardenController gardenController;
     private Garden garden;
-    private Map<Plant, ProgressBar> parasiteBars;
-    public PestController(GardenController gardenController, Garden garden,Map<Plant, ProgressBar> parasiteBars) {
+    private Map<Plant, GradientProgressBar> parasiteBars;
+    public PestController(GardenController gardenController, Garden garden,Map<Plant, GradientProgressBar> parasiteBars) {
         this.gardenController = gardenController;
         this.garden=garden;
         this.parasiteBars=parasiteBars;
@@ -64,7 +65,7 @@ public class PestController {
                 // Update all affected plants' parasite bars
                 for (Plant p : garden.getPlantsList()) {
                     if (p.attackedBy.contains(selectedParasite) ) {
-                        ProgressBar bar = parasiteBars.get(p);
+                        GradientProgressBar bar = parasiteBars.get(p);
                         if (bar != null) {
                             logger.info("Launching pest" + " | " +gardenController.getParasiteColor(p) );
 

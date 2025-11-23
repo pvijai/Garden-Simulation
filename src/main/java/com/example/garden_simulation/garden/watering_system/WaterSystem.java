@@ -27,6 +27,10 @@ public class WaterSystem {
     // To refresh UI after each tick
     private Runnable onTickUi;
 
+    // To count days by consumption of water
+    private Runnable onConsumptionTick;
+
+
     public WaterSystem(Garden garden) {
         this.garden = garden;
     }
@@ -60,6 +64,10 @@ public class WaterSystem {
         logger.info("---------------------------------------------------------------------");
         logger.debug("Per-tick water consumption (1/6 requirement) applied");
 
+        if (onConsumptionTick != null) {
+            Platform.runLater(onConsumptionTick);
+        }
+
         if (onTickUi != null) {
             Platform.runLater(onTickUi);
         }
@@ -75,21 +83,21 @@ public class WaterSystem {
             });
         }
 
-        //change to 10 minutes to consume 1/6 water per plant for simulation
+        // 10 minutes to consume 1/6 water per plant for simulation. 60 minutes will simulate one full day
         tickHandleWaterConsumption = scheduler.scheduleAtFixedRate(
             this::safeWaterConsumptionTick, 0, 10, TimeUnit.MINUTES
         );
-        //change to 60 minutes to simulate daily sprinklers running for simulation
+        // 60 minutes to simulate daily sprinklers running for simulation
         tickHandleWaterRunning = scheduler.scheduleAtFixedRate(
                 this::safeWaterRunTick, 0, 60, TimeUnit.MINUTES
         );
         logger.info("Started water consumption in background");
 
-        //checks every minute, if the mositure level is below 2 units
+        //checks every 20 minutes, (simulated 8 hours) if the moisture level is below 2 units
         tickHandleDrynessCheck = scheduler.scheduleAtFixedRate(
                 this::safeDrynessCheckTick,
                 0,
-                1, TimeUnit.MINUTES
+                20, TimeUnit.MINUTES
         );
         logger.info("Sprinkler system runs every minute");
     }
@@ -138,7 +146,7 @@ public class WaterSystem {
             logger.error("Error during running water sprinklers", t);
         }
     }
-   //sprinler system
+   //sprinkler system
    private void safeDrynessCheckTick() {
        try {
            autoWaterLowPlants();
@@ -168,13 +176,15 @@ public class WaterSystem {
     public void waterByRain(int rainIntensity) {
         logger.info("Hey!! It is raining");
         for(Plant plant: garden.getPlantsList()){
-                plant.increaseMoistureLevel(plant.getMoistureLevel()+rainIntensity);
+                plant.increaseMoistureLevel(rainIntensity);
             logger.info("Plant: " + plant.getName() + " | " +" Moisture level after Raining: "  + " | "+plant.getMoistureLevel() +" | "+"Water requirement: " + plant.getWaterRequirement() );
 
         }
         logger.info("---------------------------------------------------------------------");
         }
     // reduce moisture for overwatered plants
+    // should we remove this? how can it happen in real life?
+    // Maybe just not watering the plants after rain is enough
     public void removeExcessWater() {
         logger.info("Remove excess water from plants which are overwatered by rainfall");
 
@@ -189,6 +199,10 @@ public class WaterSystem {
         }
         logger.info("---------------------------------------------------------------------");
 
+    }
+
+    public void setOnConsumptionTick(Runnable r) {
+        this.onConsumptionTick = r;
     }
 
 }
