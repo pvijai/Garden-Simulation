@@ -1,4 +1,4 @@
-package com.example.garden_simulation.ui_utilities;
+package com.example.garden_simulation.ui.utilities;
 
 import javafx.beans.property.DoubleProperty;
 import javafx.beans.property.SimpleDoubleProperty;

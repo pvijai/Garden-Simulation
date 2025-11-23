@@ -1,5 +1,6 @@
-package com.example.garden_simulation;
+package com.example.garden_simulation.ui;
 
+import com.example.garden_simulation.GardenController;
 import com.example.garden_simulation.garden.Garden;
 import com.example.garden_simulation.garden.watering_system.WaterSystem;
 import javafx.animation.KeyFrame;
@@ -11,8 +12,6 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 
 import javafx.util.Duration;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 
 import java.util.ArrayList;
 import java.util.List;

@@ -1,0 +1,68 @@
+package com.example.garden_simulation.ui;
+
+import com.example.garden_simulation.garden.watering_system.WaterSystem;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.layout.*;
+
+public class ControlBar {
+
+    private final HBox root;
+    private final Label runtimeLabel;
+    private final Label dayLabel;
+
+    public ControlBar(WaterSystem waterSystem,
+                          RainController rainController,
+                          PestController pestController,
+                          TempController tempController,
+                          Runnable refreshUi) {
+
+        root = new HBox(12);
+        root.setPadding(new Insets(10));
+        root.setAlignment(Pos.CENTER_LEFT);
+
+        Button waterBtn = new Button("💧 Water Plants");
+        Button parasiteBtn = new Button("🪲  Pest Attack!");
+        Button rainBtn = new Button("⚡ Start Raining");
+        Button tempBtn = new Button("🌡️ Set Temperature");
+
+        //water collected by plants due to rainfall
+        rainBtn.setOnAction(e -> rainController.simulateRainEvent());
+
+        parasiteBtn.setOnAction(e -> pestController.showParasiteDialog());
+        waterBtn.setOnAction(e -> {
+            waterSystem.run();
+            if (refreshUi != null) refreshUi.run();
+        });
+        tempBtn.setOnAction(e -> tempController.showTemperatureDialog());
+
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+
+        runtimeLabel = new Label("Runtime: 00:00:00");
+        dayLabel = new Label("Day: 0");
+        HBox clockBox = new HBox(12, runtimeLabel, dayLabel);
+        clockBox.setAlignment(Pos.CENTER_RIGHT);
+        clockBox.setPadding(new Insets(0, 10, 0, 30));
+
+        root.getChildren().addAll(
+                waterBtn, rainBtn, parasiteBtn, tempBtn,
+                spacer, clockBox
+        );
+    }
+
+    public Node getNode() {
+        return root;
+    }
+
+    public Label getRuntimeLabel() {
+        return runtimeLabel;
+    }
+
+    public Label getDayLabel() {
+        return dayLabel;
+    }
+}

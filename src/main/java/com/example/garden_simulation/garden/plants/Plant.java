@@ -86,13 +86,13 @@ public abstract class Plant {
     public double getHeatLevelIndex() {
         return heatIndex;
     }
-    public double getParasiteIndex() {
+    public double getParasiteIndex() { // 1 for attack free, 0 if attacked by all vulnerabilities
         if (parasites == null || parasites.isEmpty()) {
-            return 0.0;
+            return 1;
         }
         return 1 - (double)this.attackedBy.size() / this.parasites.size();
     }
-    public double getHealthIndex() {
+    public double getHealthIndex() {  // 1 for completely healthy, 0 for dying
         double healthParam=Math.max(0,getMoistureLevelIndex() + getHeatLevelIndex() + getParasiteIndex());
         return healthParam/3;
     }

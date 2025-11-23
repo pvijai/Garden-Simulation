@@ -5,4 +5,8 @@ module com.example.garden_simulation {
     requires javafx.graphics;
     opens com.example.garden_simulation to javafx.fxml;
     exports com.example.garden_simulation;
+    opens com.example.garden_simulation.ui to javafx.fxml;
+    exports com.example.garden_simulation.ui;
+    exports com.example.garden_simulation.ui.utilities;
+    opens com.example.garden_simulation.ui.utilities to javafx.fxml;
 }

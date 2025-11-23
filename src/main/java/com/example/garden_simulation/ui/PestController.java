@@ -1,15 +1,13 @@
-package com.example.garden_simulation;
+package com.example.garden_simulation.ui;
 
+import com.example.garden_simulation.GardenController;
 import com.example.garden_simulation.garden.Garden;
 import com.example.garden_simulation.garden.plants.Plant;
-import com.example.garden_simulation.garden.watering_system.WaterSystem;
-import com.example.garden_simulation.ui_utilities.GradientProgressBar;
+import com.example.garden_simulation.ui.utilities.GradientProgressBar;
 import javafx.collections.FXCollections;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.ListView;
-import javafx.scene.control.ProgressBar;
-import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.VBox;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -58,7 +56,7 @@ public class PestController {
         dialog.getDialogPane().setContent(content);
 
         dialog.showAndWait().ifPresent(selectedParasite -> {
-            if (selectedParasite != null && !selectedParasite.isEmpty()) {
+            if (!selectedParasite.isEmpty()) {
                 logger.info("Selected parasite to launch: {}", selectedParasite);
                 launchPest(selectedParasite);
 
@@ -67,9 +65,7 @@ public class PestController {
                     if (p.attackedBy.contains(selectedParasite) ) {
                         GradientProgressBar bar = parasiteBars.get(p);
                         if (bar != null) {
-                            logger.info("Launching pest" + " | " +gardenController.getParasiteColor(p) );
-
-                            bar.setStyle("-fx-accent: " + gardenController.getParasiteColor(p) + ";");
+                            logger.info("Launching pest" + " | " + selectedParasite );
                         }
                     }
                 }
@@ -88,6 +84,7 @@ public class PestController {
                 plant.setAffectedByParasite(parasite);
             }
         }
+        gardenController.refreshGrid(); // needed to show parasite attack effect on plants health
         logger.info("---------------------------------------------------------------------");
     }
 }

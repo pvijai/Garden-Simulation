@@ -1,22 +1,19 @@
 package com.example.garden_simulation.garden;
 
-import com.example.garden_simulation.RainController;
 import com.example.garden_simulation.garden.plants.Plant;
 import javafx.scene.control.Alert;
-import javafx.scene.paint.Color;
-import javafx.scene.paint.Color;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class HealthMonitor {
     private static final Logger logger = LogManager.getLogger(HealthMonitor.class);
 
-    private Plant plant;
+    private Plant p;
     public HealthMonitor(Plant plant) {
-        this.plant = plant;
+        this.p = plant;
     }
 
-    public void showInfo(Plant p) {
+    public void showInfo() {
         logger.info("Showing health info for plant " + p.getName());
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
         alert.setHeaderText(p.getName());

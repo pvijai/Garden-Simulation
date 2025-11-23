@@ -1,5 +1,6 @@
-package com.example.garden_simulation;
+package com.example.garden_simulation.ui;
 
+import com.example.garden_simulation.GardenController;
 import com.example.garden_simulation.garden.Garden;
 import com.example.garden_simulation.garden.plants.Plant;
 import javafx.animation.KeyFrame;
@@ -8,15 +9,9 @@ import javafx.geometry.Insets;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
-import javafx.scene.shape.Rectangle;
 import javafx.util.Duration;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-
-import java.util.Random;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.TimeUnit;
 
 public class TempController {
     private static final Logger logger = LogManager.getLogger(TempController.class);
@@ -179,11 +174,7 @@ public class TempController {
             return null;
         });
 
-        dialog.showAndWait().ifPresent(temperature -> {
-            if (temperature != null) {
-                this.setTemperature(temperature);
-            }
-        });
+        dialog.showAndWait().ifPresent(this::setTemperature);
     }
 
     public void stop() {
