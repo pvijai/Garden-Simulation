@@ -66,19 +66,9 @@ public abstract class Plant {
     public List<String> getAttackedBy() {
         return attackedBy;
     }
-    public void addParasiteAttack(List<String> attackedBy) {
-        this.attackedBy.addAll(attackedBy);
-    }
-    public void addParasiteAttack(String attackedBy) {
-        this.attackedBy.add(attackedBy);
-    }
-    public void killParasites(List<String> parasites) {
-        this.attackedBy.removeAll(parasites);
-    }
     public void killParasites(String parasite) {
         this.attackedBy.remove(parasite);
     }
-
     public double getMoistureLevelIndex() {
         return (double)this.moistureLevel / this.waterRequirement;
     }
@@ -108,8 +98,4 @@ public abstract class Plant {
         }
     }
 
-    // Remove parasite effect
-    public void removeActiveParasite(String parasite) {
-        attackedBy.remove(parasite);
-    }
 }

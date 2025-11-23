@@ -65,7 +65,7 @@ public class RainController {
         rainAnimation.setCycleCount(Timeline.INDEFINITE);
         rainAnimation.play();
 
-        // Stop after 30 seconds
+        // Stop after 5 seconds
         Timeline stopTimeline = new Timeline(new KeyFrame(Duration.seconds(5), e -> {
             rainAnimation.stop();
             rainLayer.getChildren().clear();
