@@ -151,7 +151,7 @@ public class GardenController extends Application {
     private void startCentralScheduler(Garden garden) {
         // 10 seconds real time = 1 simulated hour
         // For Submission this should be set to 10 minutes which is 600_000
-        schedular = new Schedular(10_000L);
+        schedular = new Schedular(1_000L);
 
         // hourly: water consumption tick
         schedular.setOnHourTick(() -> {
@@ -199,6 +199,9 @@ public class GardenController extends Application {
             }
 
             logger.info("=== Simulated Day {} end ===", day);
+            if(day == 24){
+                api.getState();
+            }
         });
 
         schedular.start();
