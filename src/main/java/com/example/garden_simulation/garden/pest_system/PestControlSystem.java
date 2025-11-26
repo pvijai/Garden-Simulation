@@ -7,16 +7,18 @@ import org.apache.logging.log4j.Logger;
 
 import java.util.List;
 
+/// Handles Parasites attack and disposal logic in the garden
 public class PestControlSystem {
     private static final Logger logger = LogManager.getLogger(PestControlSystem.class);
 
     private final Garden garden;
 
+    /// Constructor that takes a reference to the garden
     public PestControlSystem(Garden garden) {
         this.garden = garden;
     }
-
-
+    /// Applies a parasite attack on all the plants that are vulnerable to the given parasite
+    /// @param parasite The name of the parasite that's currently attacking the garden
     public void applyParasiteAttack(String parasite) {
         logger.info("Launching parasite attack: {}", parasite);
 
@@ -33,12 +35,8 @@ public class PestControlSystem {
         logger.info("-----------------------------------------------------------");
     }
 
-    /**
-     * Clear a parasite from all plants.
-     * This simulates pesticide / pest control removing that parasite.
-     *
-     * @param parasite parasite to remove
-     */
+    /// Clears the given parasite from all the plants that are vulnerable in the garden
+    /// @param parasite The name of the parasite to kill
     public void clearParasite(String parasite) {
         logger.info("Clearing parasite from garden: {}", parasite);
 
