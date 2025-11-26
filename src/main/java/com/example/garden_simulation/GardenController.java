@@ -1,6 +1,8 @@
 package com.example.garden_simulation;
 
+import com.example.garden_simulation.api.GertenSimulationAPI;
 import com.example.garden_simulation.garden.Garden;
+import com.example.garden_simulation.garden.pest_system.PestControlSystem;
 import com.example.garden_simulation.garden.plants.Plant;
 import com.example.garden_simulation.garden.watering_system.WaterSystem;
 
@@ -10,6 +12,7 @@ import com.example.garden_simulation.ui.utilities.NewPlantDialog;
 import com.example.garden_simulation.ui.utilities.SimulationClock;
 
 import javafx.application.Application;
+import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
 import javafx.scene.layout.BorderPane;
@@ -19,8 +22,8 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import java.io.IOException;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
 
 public class GardenController extends Application {
 
@@ -29,10 +32,16 @@ public class GardenController extends Application {
     private GridPane grid;
     private WaterSystem waterSystem;
     private TempController tempController;
+    private RainController rainController;
     private BorderPane rootPane;
 
     private GardenGrid gridView;
     private SimulationClock simulationClock;
+    private GertenSimulationAPI api;
+
+    private Schedular schedular;
+    private List<String> allParasites = Collections.emptyList();
+
 
     @Override
     public void start(Stage stage) throws IOException {
@@ -59,9 +68,8 @@ public class GardenController extends Application {
 
         Map<Plant, GradientProgressBar> parasiteBars = new HashMap<>();
 
-        // Controllers you already have
-        RainController rainController = new RainController(this, rootPane, waterSystem, garden);
-        PestController pestController = new PestController(this, garden, parasiteBars);
+        rainController = new RainController(this, rootPane, waterSystem);
+        PestController pestController = new PestController(this, garden);
         tempController = new TempController(this, garden, grid);
 
         NewPlantDialog plantDialog = new NewPlantDialog(garden, logger, this::refreshGrid);
@@ -85,8 +93,14 @@ public class GardenController extends Application {
 
         rootPane.setTop(controlBarView.getNode());
 
-        //Initially load the garden from CSV file
-        garden.loadFromCsv();
+        api = new GertenSimulationAPI(
+                garden,
+                waterSystem,
+                new PestControlSystem(garden),
+                tempController.getTempControlSystem()
+        );
+        api.initializeGarden();
+        buildParasiteList(api.getPlants());
         refreshGrid();
 
         // Simulation clock
@@ -104,7 +118,7 @@ public class GardenController extends Application {
         waterSystem.setOnConsumptionTick(simulationClock::onWaterConsumptionTick);
 
         // Start the background tick
-        waterSystem.startConsumption();
+        startCentralScheduler(garden);
     }
 
     //render the grid
@@ -116,11 +130,92 @@ public class GardenController extends Application {
         return grid;
     }
 
+    private void buildParasiteList(Map<String, Object> plantDetails) {
+        Object parasitesObj = plantDetails.get("parasites");
+        if (!(parasitesObj instanceof List<?> outer)) {
+            allParasites = Collections.emptyList();
+            return;
+        }
+        List<String> all = new ArrayList<>();
+        for (Object row : outer) {
+            if (row instanceof List<?> inner) {
+                for (Object p : inner) {
+                    if (p instanceof String s && !s.isBlank()) {
+                        all.add(s);
+                    }
+                }
+            }
+        }
+        allParasites = all;
+    }
+    private void startCentralScheduler(Garden garden) {
+        // 10 seconds real time = 1 simulated hour
+        // For Submission this should be set to 10 minutes which is 600_000
+        schedular = new Schedular(10_000L);
+
+        // hourly: water consumption tick
+        schedular.setOnHourTick(() -> {
+            waterSystem.tickHour();
+        });
+
+        AtomicInteger dayCounter = new AtomicInteger(0);
+        Random random = new Random();
+
+        // daily: update plant zero-health days, plus one random event
+        schedular.setOnDayTick(() -> {
+            int day = dayCounter.incrementAndGet();
+            logger.info("=== Simulated Day {} begins ===", day);
+
+            waterSystem.tickDay();
+
+            // update plants' consecutiveZeroHealthDays and death
+            garden.tickDay();
+
+
+            // one random API event per day, like the spec
+            int eventType = random.nextInt(3); // 0 rain, 1 temp, 2 parasite
+
+            switch (eventType) {
+                case 0 -> {
+                    int rainAmount = 5 + random.nextInt(16); // 5–20
+                    logger.info("Day {}: rain({})", day, rainAmount);
+                    Platform.runLater(() -> rainController.simulateRainEvent(rainAmount));
+                }
+                case 1 -> {
+                    int temp = 40 + random.nextInt(81); // 40–120
+                    logger.info("Day {}: temperature({})", day, temp);
+                    Platform.runLater(() -> tempController.setTemperature(temp));
+                }
+                case 2 -> {
+                    String parasiteName = pickRandomParasite( random);
+                    if (parasiteName != null) {
+                        logger.info("Day {}: parasite(\"{}\")", day, parasiteName);
+                        api.parasite(parasiteName);
+                        Platform.runLater(this::refreshGrid);
+                    } else {
+                        logger.info("Day {}: no parasites configured; skipping parasite event", day);
+                    }
+                }
+            }
+
+            logger.info("=== Simulated Day {} end ===", day);
+        });
+
+        schedular.start();
+    }
+
+
+    private String pickRandomParasite(Random random) {
+        if (allParasites == null || allParasites.isEmpty()) return null;
+        return allParasites.get(random.nextInt(allParasites.size()));
+    }
+
+
     @Override
     public void stop() {
         // Ensure background tasks are shut down when the app exits
-        if (waterSystem != null) {
-            waterSystem.stopThread();
+        if (schedular != null) {
+            schedular.stop();
         }
         if (tempController != null) {
             tempController.stop();

@@ -2,7 +2,7 @@ package com.example.garden_simulation.ui;
 
 import com.example.garden_simulation.GardenController;
 import com.example.garden_simulation.garden.Garden;
-import com.example.garden_simulation.garden.plants.Plant;
+import com.example.garden_simulation.garden.temperature_system.TempControlSystem;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.geometry.Insets;
@@ -14,12 +14,14 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class TempController {
+
+    private static final Duration TEMP_EFFECT_DURATION = Duration.seconds(1);
     private static final Logger logger = LogManager.getLogger(TempController.class);
 
-    private GardenController gardenController;
-    private Garden garden;
-    private GridPane grid;
-    private Pane temperatureLayer;
+    private final GardenController gardenController;
+    private final TempControlSystem tempControlSystem;
+
+    private final GridPane grid;
     private Timeline tempTimeline;
     private boolean heat;
     private boolean cool;
@@ -28,16 +30,20 @@ public class TempController {
 
     public TempController(GardenController gardenController, Garden garden, GridPane grid) {
         this.gardenController = gardenController;
-        this.garden = garden;
         this.grid = grid;
+        this.tempControlSystem = new TempControlSystem(garden);
+    }
+
+    public TempControlSystem getTempControlSystem() {
+        return tempControlSystem;
     }
 
     public void setTemperature(int temp) {
         logger.info("Temperature set to {}", temp);
-        currentTemp = temp;
-        applyTemperatureEffect(temp);
-        showTemperatureEffect();
-        gardenController.refreshGrid();
+        stop(); // Stop any ongoing temperature effects
+
+        refreshTemperature(temp);
+        // Start temperature effects
         if (heat) {
             heating(targetTemp);
         } else if (cool) {
@@ -45,46 +51,24 @@ public class TempController {
         }
     }
 
-    private void applyTemperatureEffect(int temp) {
-        stop();
-        int tooCold = 0;
-        int tooHot = 0;
-        int minTemp = 0;
-        int maxTemp = Integer.MAX_VALUE;
-        for (Plant p : garden.getPlantsList()) {
-            minTemp = Math.max(minTemp, p.getMinTemperature());
-            maxTemp = Math.min(maxTemp, p.getMaxTemperature());
-            if (temp < p.getMinTemperature()) {
-                logger.info("Plant {} below minimum temperature ({}°F)", p.getName(), p.getMinTemperature());
-                p.setHeatIndex(Math.max(p.getHeatLevelIndex() - (1.0/3.0), 0.0));
-                tooCold++;
-            } else if (temp > p.getMaxTemperature()) {
-                logger.info("Plant {} above maximum temperature ({}°F)", p.getName(), p.getMaxTemperature());
-                p.setHeatIndex(Math.max(p.getHeatLevelIndex() - (1.0/3.0), 0.0));
-                tooHot++;
-            } else {
-                logger.info("Plant {} within acceptable temperature range: ({}°F, {}°F)", p.getName(), p.getMinTemperature(), p.getMaxTemperature());
-                p.setHeatIndex(Math.min(p.getHeatLevelIndex() + (1.0/3.0), 1.0));
-            }
-        }
-        logger.info("Applied temperature effects for {}°F", temp);
-        logger.info("{} plants were under their minimum temperature", tooCold);
-        logger.info("{} plants were above their maximum temperature", tooHot);
-        if (tooCold > tooHot) {
-            heat = true;
-            targetTemp = minTemp;
-        } else if (tooHot > tooCold) {
-            cool = true;
-            targetTemp = maxTemp;
-        } else {
-            logger.info("The garden does not need temperature control at this time.");
-        }
-        logger.info("---------------------------------------------------------------------");
+    public void refreshTemperature(int temp){
+        tempControlSystem.applyTemperatureEffect(temp);
+
+        //get state from tempControlSystem
+        this.currentTemp = tempControlSystem.getCurrentTemp();
+        this.heat = tempControlSystem.isHeat();
+        this.cool = tempControlSystem.isCool();
+        this.targetTemp = tempControlSystem.getTargetTemp();
+
+        //UI Refresh
+        showTemperatureEffect();
+        gardenController.refreshGrid();
+
     }
 
     private void heating(int target) {
         logger.info("Heating up the garden... (target: {}°F)", target);
-        tempTimeline = new Timeline(new KeyFrame(Duration.minutes(1), e -> gradualHeat()));
+        tempTimeline = new Timeline(new KeyFrame(TEMP_EFFECT_DURATION, e -> gradualHeat()));
         tempTimeline.setCycleCount(Timeline.INDEFINITE);
         tempTimeline.play();
     }
@@ -97,6 +81,10 @@ public class TempController {
         }
         currentTemp++;
         logger.info("Heating: now {}°F (target: {}°F)",  currentTemp, targetTemp);
+        refreshTemperature(currentTemp);
+        if(!heat){
+            stopHeating();
+        }
     }
 
     private void stopHeating() {
@@ -111,21 +99,66 @@ public class TempController {
 
     private void cooling(int target) {
         logger.info("Cooling down the garden... (target: {}°F)", target);
-        tempTimeline = new Timeline(new KeyFrame(Duration.minutes(1), e -> gradualCool()));
+        tempTimeline = new Timeline(new KeyFrame(TEMP_EFFECT_DURATION, e -> gradualCool()));
         tempTimeline.setCycleCount(Timeline.INDEFINITE);
         tempTimeline.play();
     }
 
     private void gradualCool() {
-        if (currentTemp >= targetTemp) {
+        if (currentTemp <= targetTemp) {
             logger.info("Cooling complete - reached target temp {}°F", targetTemp);
             stopCooling();
             return;
         }
-        currentTemp++;
+        currentTemp--;
         logger.info("Cooling: now {}°F (target: {}°F)",  currentTemp, targetTemp);
+        refreshTemperature(currentTemp);
+        if(!cool){
+            stopCooling();
+        }
     }
 
+    /**
+     * Temperature → color mapping:
+     *  - 40°F  →  too cold; bright blue
+     *  - 80°F  → perfect; green
+     *  - 120°F → too hot; bright red
+     *  Anything in between is interpolated smoothly.
+     */
+
+    private void showTemperatureEffect() {
+        // If temperature has never been set, keep default garden green
+        if (currentTemp <= 0) {
+            grid.setBackground(new Background(
+                    new BackgroundFill(Color.web("#006400"), CornerRadii.EMPTY, Insets.EMPTY)
+            ));
+            return;
+        }
+
+        // Base colors
+        Color coldColor = Color.rgb(30, 144, 255);   // blue
+        Color midColor  = Color.web("#006400");      // dark green
+        Color hotColor  = Color.rgb(255, 22, 0);     // red
+
+        Color background;
+
+        // Clamp to [40, 120] for visual purposes
+        int temp = Math.max(40, Math.min(120, currentTemp));
+
+        if (temp <= 80) {
+            // 40 → 80 : blue → green
+            double t = (temp - 40) / 40.0; // 40 -> 0, 80 -> 1
+            background = coldColor.interpolate(midColor, t);
+        } else {
+            // 80 → 120 : green → red
+            double t = (temp - 80) / 40.0; // 80 -> 0, 120 -> 1
+            background = midColor.interpolate(hotColor, t);
+        }
+
+        grid.setBackground(new Background(
+                new BackgroundFill(background, CornerRadii.EMPTY, Insets.EMPTY)
+        ));
+    }
     private void stopCooling() {
         if (tempTimeline != null) {
             tempTimeline.stop();
@@ -136,19 +169,6 @@ public class TempController {
         logger.info("Cooling stopped");
     }
 
-    private void showTemperatureEffect() {
-        Color backgroundColor;
-
-        if (heat) {
-            backgroundColor = Color.RED; // Heating in progress
-        } else if (cool) {
-            backgroundColor = Color.BLUE; // Cooling in progress
-        } else {
-            backgroundColor = Color.DARKGREEN; // Normal
-        }
-
-        grid.setBackground(new Background(new BackgroundFill(backgroundColor, CornerRadii.EMPTY, Insets.EMPTY)));
-    }
 
     public void showTemperatureDialog() {
         Dialog<Integer> dialog = new Dialog<>();

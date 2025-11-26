@@ -128,21 +128,6 @@ public class Garden {
         map.put("parasites", getPlantParasites());
         return map;
     }
-    public Plant[][] getGardenArray() {
-        return this.gardenPlants;
-    }
-    public void printGarden() {
-        for (int i = 0; i < width; i++) {
-            for (int j = 0; j < length; j++) {
-                if (gardenPlants[i][j] != null) {
-                    System.out.print(gardenPlants[i][j].getName() + " ");
-                } else {
-                    System.out.print("    ");
-                }
-            }
-            System.out.println();
-        }
-    }
     public List<Plant> getPlantsList() {
         List<Plant> plants = new ArrayList<>();
         for (int i = 0; i < width; i++) {
@@ -179,5 +164,13 @@ public class Garden {
 
     public void putPlant(Plant plant) {
         gardenPlants[plant.getX()][plant.getY()] = plant;
+    }
+    public void tickDay() {
+        for (Plant p : getPlantsList()) {
+            p.updateDaily();
+            if (p.isDead()) {
+                logger.info("Plant {} has died (health was zero for 2 days)", p.getName());
+            }
+        }
     }
 }

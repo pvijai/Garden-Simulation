@@ -30,7 +30,7 @@ public class ControlBar {
         Button tempBtn = new Button("🌡️ Set Temperature");
 
         //water collected by plants due to rainfall
-        rainBtn.setOnAction(e -> rainController.simulateRainEvent());
+        rainBtn.setOnAction(e -> rainController.simulateRainEvent(5));
 
         parasiteBtn.setOnAction(e -> pestController.showParasiteDialog());
         waterBtn.setOnAction(e -> {

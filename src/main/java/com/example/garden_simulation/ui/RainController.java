@@ -18,19 +18,17 @@ import java.util.List;
 
 public class RainController {
 
-    private GardenController gardenController;
-    private BorderPane rootPane;
+    private final GardenController gardenController;
+    private final BorderPane rootPane;
     private static final int NUM_RAINDROPS = 50;
-    private List<Circle> raindrops = new ArrayList<>();
+    private final List<Circle> raindrops = new ArrayList<>();
     private Pane rainLayer;
-    private WaterSystem waterSystem;
-    private Garden garden;
+    private final WaterSystem waterSystem;
 
-    public RainController(GardenController gardenController, BorderPane rootPane, WaterSystem waterSystem, Garden garden) {
+    public RainController(GardenController gardenController, BorderPane rootPane, WaterSystem waterSystem) {
         this.gardenController = gardenController;
         this.rootPane = rootPane;
         this.waterSystem=waterSystem;
-        this.garden=garden;
     }
 
     private void startRainAnimation() {
@@ -74,15 +72,12 @@ public class RainController {
         stopTimeline.play();
     }
 
-    public void simulateRainEvent() {
+    public void simulateRainEvent(int amount) {
        startRainAnimation();
-       applyRainEffect();
-    }
-    private void applyRainEffect() {
-        waterSystem.waterByRain(5);
-        waterSystem.removeExcessWater();
+        waterSystem.rain(amount);
         gardenController.refreshGrid();
     }
+
 
 
 }

@@ -3,6 +3,17 @@ package com.example.garden_simulation.garden.plants;
 import java.util.ArrayList;
 import java.util.List;
 
+/// Base abstract class representing all plants that will be created in the garden.
+/// Each plant has:
+/// 1. A fixed (x,y) position in our garden grid
+/// 2. A plant name to make the logs more readable e.g.: "Sunflower", "Oak", "Daisy"
+/// 3. A list of parasites it's vulnerable to.
+/// 4. A list of parasites it's currently infected with.
+/// 5. Its current moisture level, represented by an integer for simplicity.
+/// 6. Its daily water requirement that's needed to survive.
+/// 7. Its minimum and maximum acceptable temperature
+/// 8. Its internal heat index to show how it's coping with the outside temperature.
+
 public abstract class Plant {
     final private int x;
     final private int y;
@@ -14,6 +25,8 @@ public abstract class Plant {
     final private int minTemperature;
     final private int maxTemperature;
     private double heatIndex;
+    private int consecutiveZeroHealthDays = 0;
+    private boolean dead = false;
 
     public Plant(int x, int y, String name, List<String> parasites, int waterRequirement, int minTemperature, int maxTemperature) {
         this.x = x;
@@ -23,79 +36,107 @@ public abstract class Plant {
         this.waterRequirement = waterRequirement;
         this.minTemperature = minTemperature;
         this.maxTemperature = maxTemperature;
-        this.moistureLevel = 0; //water plants once they are planted
+        this.moistureLevel = 0; //plant starts with no moisture, water plants once they are planted
         this.heatIndex = 1; //plant is initially unaffected by temperature
-        this.attackedBy = new ArrayList<>(); //all plants start healthy
+        this.attackedBy = new ArrayList<>(); //all plants start healthy and uninfected
     }
+
+    /// plant's x coordinate in the grid
     public int getX() {
         return x;
     }
+    /// plant's y coordinate in the grid
     public int getY() {
         return y;
     }
-
+    /// Returns plants name
     public String getName() {
         return name;
     }
-
+    /// Returns a list of parasites this plant is vulnerable to
     public List<String> getParasites() {
         return parasites;
     }
-
+    /// Returns current moisture level of the plant
     public int getMoistureLevel() {
         return moistureLevel;
     }
-
+    /// Returns plant's daily water requirement
     public int getWaterRequirement() {
         return waterRequirement;
     }
-
+    /// Returns plant's minimum acceptable temperature
     public int getMinTemperature() {
         return minTemperature;
     }
-
+    /// Returns plant's maximum acceptable temperature
     public int getMaxTemperature() {
         return maxTemperature;
     }
+    /// Increases the plant's moisture level by a given amount
     public void increaseMoistureLevel(int amount) {
         this.moistureLevel += amount;
     }
+    /// Decreases the plant's moisture level by a given amount
     public void decreaseMoistureLevel(int amount) {
         this.moistureLevel -= amount;
     }
+    /// Returns a list of parasites that are currently infecting this plant
     public List<String> getAttackedBy() {
         return attackedBy;
     }
+    /// Removes a parasite from the list of parasites infecting this plant
     public void killParasites(String parasite) {
         this.attackedBy.remove(parasite);
     }
-    public double getMoistureLevelIndex() {
-        return (double)this.moistureLevel / this.waterRequirement;
-    }
-    public void setHeatIndex(double heatIndex) {this.heatIndex = heatIndex;}
-    public double getHeatLevelIndex() {
-        return heatIndex;
-    }
-    public double getParasiteIndex() { // 1 for attack free, 0 if attacked by all vulnerabilities
-        if (parasites == null || parasites.isEmpty()) {
-            return 1;
-        }
-        return 1 - (double)this.attackedBy.size() / this.parasites.size();
-    }
-    public double getHealthIndex() {  // 1 for completely healthy, 0 for dying
-        double healthParam=Math.max(0,getMoistureLevelIndex() + getHeatLevelIndex() + getParasiteIndex());
-        return healthParam/3;
-    }
-    // Return parasites affecting this plant
-    public List<String> getActivePests() {
-        return attackedBy;
-    }
-
-    // Mark a parasite as active on this plant
+    /// Marks a parasite as active on this plant
     public void setAffectedByParasite(String parasite) {
         if (!attackedBy.contains(parasite)) {
             attackedBy.add(parasite);
         }
+    }
+    /// Returns a normalized value between 0 and 1 representing plant's moisture health
+    public double getMoistureLevelIndex() {
+        return (double)this.moistureLevel / this.waterRequirement;
+    }
+    /// Sets plant's internal heat index'
+    public void setHeatIndex(double heatIndex) {
+        this.heatIndex = heatIndex;
+    }
+    /// Returns plant's internal heat index'
+    public double getHeatLevelIndex() {
+        return heatIndex;
+    }
+    /// Returns a normalized value between 0 and 1 representing plant's health
+    /// The higher the value, the healthier the plant
+    /// 1 for attack free, 0 if attacked by all vulnerabilities
+    /// if the plant doesn't have any vulnerabilities, Its index will always be one.
+    public double getParasiteIndex() {
+        if (parasites == null || parasites.isEmpty()) { // essential for non zero division
+            return 1;
+        }
+        return 1 - (double)this.attackedBy.size() / this.parasites.size();
+    }
+    /// Returns a normalized value between 0 and 1 representing plant's overall health'
+    /// Depends on all moisture level, heat index and parasiteIndex
+    /// Health index is 1 for a completely healthy plant and zero for a dying plant.
+    public double getHealthIndex() {  // 1 for completely healthy, 0 for dying
+        double healthParameters = Math.max(0,getMoistureLevelIndex() + getHeatLevelIndex() + getParasiteIndex());
+        return healthParameters/3;
+    }
+    /// Updates the number of days the plant consumed with zero health level
+    public void updateDaily() {
+        double h = getHealthIndex();
+        if (h <= 0.0) consecutiveZeroHealthDays++;
+        else consecutiveZeroHealthDays = 0;
+
+        if (consecutiveZeroHealthDays >= 2) {
+            dead = true;
+        }
+    }
+    /// Returns true if the plant is dead, which happens if it had spent 2 or more days with zero health
+    public boolean isDead() {
+        return dead;
     }
 
 }

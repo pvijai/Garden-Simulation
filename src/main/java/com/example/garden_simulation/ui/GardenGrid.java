@@ -1,7 +1,6 @@
 package com.example.garden_simulation.ui;
 
 import com.example.garden_simulation.garden.Garden;
-import com.example.garden_simulation.garden.HealthMonitor;
 import com.example.garden_simulation.garden.plants.Plant;
 import com.example.garden_simulation.ui.utilities.GradientProgressBar;
 import com.example.garden_simulation.ui.utilities.NewPlantDialog;
@@ -109,7 +108,7 @@ public class GardenGrid {
         surround.setMinSize(70, 70);
 
         // Create monitor on demand (no shared field)
-        surround.setOnMouseClicked(e -> new HealthMonitor(p).showInfo());
+        surround.setOnMouseClicked(e -> new HealthMonitorController(p).showInfo());
 
         VBox box = new VBox(surround);
         box.setAlignment(Pos.CENTER);

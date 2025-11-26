@@ -2,8 +2,7 @@ package com.example.garden_simulation.ui;
 
 import com.example.garden_simulation.GardenController;
 import com.example.garden_simulation.garden.Garden;
-import com.example.garden_simulation.garden.plants.Plant;
-import com.example.garden_simulation.ui.utilities.GradientProgressBar;
+import com.example.garden_simulation.garden.pest_system.PestControlSystem;
 import javafx.animation.FadeTransition;
 import javafx.animation.ParallelTransition;
 import javafx.animation.PauseTransition;
@@ -21,17 +20,16 @@ import org.apache.logging.log4j.Logger;
 import javafx.geometry.Insets;
 import javafx.scene.paint.Color;
 import java.util.List;
-import java.util.Map;
 
 public class PestController {
     private static final Logger logger = LogManager.getLogger(PestController.class);
+    private final PestControlSystem pestControlSystem;
     private GardenController gardenController;
     private Garden garden;
-    private Map<Plant, GradientProgressBar> parasiteBars;
-    public PestController(GardenController gardenController, Garden garden,Map<Plant, GradientProgressBar> parasiteBars) {
+    public PestController(GardenController gardenController, Garden garden) {
         this.gardenController = gardenController;
         this.garden=garden;
-        this.parasiteBars=parasiteBars;
+        this.pestControlSystem = new PestControlSystem(garden);
     }
     public void showParasiteDialog() {
         List<String> parasiteList = garden.parasiteDictionary;
@@ -65,17 +63,21 @@ public class PestController {
         dialog.showAndWait().ifPresent(selectedParasite -> {
             if (!selectedParasite.isEmpty()) {
                 logger.info("Selected parasite to launch: {}", selectedParasite);
-                launchPest(selectedParasite);
 
-                // Update all affected plants' parasite bars
-                for (Plant p : garden.getPlantsList()) {
-                    if (p.attackedBy.contains(selectedParasite) ) {
-                        GradientProgressBar bar = parasiteBars.get(p);
-                        if (bar != null) {
-                            logger.info("Launching pest" + " | " + selectedParasite +" on plant: " + p.getName());
-                        }
-                    }
-                }
+                // apply parasites
+                pestControlSystem.applyParasiteAttack(selectedParasite);
+
+                // refresh grid to reflect changes
+                gardenController.refreshGrid();
+
+                // After 10 seconds, play gas effect and clear parasite from model
+                PauseTransition delay = new PauseTransition(Duration.seconds(10));
+                delay.setOnFinished(e -> {
+                    playGasEffect();
+                    pestControlSystem.clearParasite(selectedParasite);
+                    gardenController.refreshGrid();
+                });
+                delay.play();
             }
         });
     }
@@ -122,32 +124,5 @@ public class PestController {
         fadeOut.setToValue(0.0);
         fadeOut.setOnFinished(e -> root.getChildren().remove(gasPane));
         fadeOut.play();
-    }
-
-    public void launchPest(String parasite){
-        for(Plant plant: garden.getPlantsList()){
-            List<String> pest=plant.getParasites();
-            if(pest.contains(parasite)){
-                logger.info("Plant: " + plant.getName() + " | " +" Parasite attacked"   );
-                plant.setAffectedByParasite(parasite);
-            }
-        }
-        gardenController.refreshGrid(); // needed to show parasite attack effect on plants health
-        logger.info("---------------------------------------------------------------------");
-        // wait for 30 seconds before killing the parasite
-        PauseTransition delay = new PauseTransition(Duration.seconds(10));
-        delay.setOnFinished(e -> bugBombs(parasite));
-        delay.play();
-    }
-    public void bugBombs(String parasite){
-        logger.info("Yay!!Parasite has been killed" +" | " +parasite );
-        for(Plant plant: garden.getPlantsList()){
-            List<String> pest=plant.getParasites();
-            if(pest.contains(parasite)){
-                playGasEffect();
-                plant.killParasites(parasite);
-            }
-        }
-
     }
 }

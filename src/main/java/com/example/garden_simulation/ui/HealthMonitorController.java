@@ -1,15 +1,15 @@
-package com.example.garden_simulation.garden;
+package com.example.garden_simulation.ui;
 
 import com.example.garden_simulation.garden.plants.Plant;
 import javafx.scene.control.Alert;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class HealthMonitor {
-    private static final Logger logger = LogManager.getLogger(HealthMonitor.class);
+public class HealthMonitorController {
+    private static final Logger logger = LogManager.getLogger(HealthMonitorController.class);
 
     private Plant p;
-    public HealthMonitor(Plant plant) {
+    public HealthMonitorController(Plant plant) {
         this.p = plant;
     }
 
