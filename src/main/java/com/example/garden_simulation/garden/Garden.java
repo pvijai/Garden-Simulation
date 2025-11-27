@@ -38,42 +38,20 @@ public class Garden {
                 if (line.trim().isEmpty()) continue;
                 String[] f = line.split(",");
 
-                if (f.length < 8) {
-                    throw new IOException("Invalid CSV row, expected 8 columns: " + line);
+                if (f.length < 3) {
+                    throw new IOException("Invalid CSV row, expected 3 columns: " + line);
                 }
-                int x = Integer.parseInt(f[0].trim());
-                int y = Integer.parseInt(f[1].trim());
-                String name = f[2].trim();
-                String type = f[3].trim();
-                int requiredWaterPerDay = Integer.parseInt(f[4].trim());
-                int minTemp = Integer.parseInt(f[5].trim());
-                int maxTemp = Integer.parseInt(f[6].trim());
-                String parasitesString = f[7].trim();
-                List<String> parasites = parasitesString.equalsIgnoreCase("none")
-                        ? new ArrayList<>() :
-                        List.of(parasitesString.split(";"));
+                String name = f[0].trim();
 
-                // Add each parasite only if not already in the dictionary
-                for (String parasite : parasites) {
-                    parasite = parasite.trim();
-                    if (!parasite.isEmpty() && !parasiteDictionary.contains(parasite)) {
-                        parasiteDictionary.add(parasite);
-                    }
+                int x = Integer.parseInt(f[1].trim());
+                int y = Integer.parseInt(f[2].trim());
+
+                Plant plant = PlantFactory.create(name, x, y);
+                if (plant == null) {
+                    logger.warn("Skipping plant '{}' at ({}, {}) due to creation failure", name, x, y);
+                    continue;
                 }
-                switch (type) {
-                    case "Tree":
-                        gardenPlants[x][y] = new Tree(x,y,name, parasites, requiredWaterPerDay, minTemp, maxTemp);
-                        break;
-                    case "Flower":
-                        gardenPlants[x][y] = new Flower(x,y,name, parasites, requiredWaterPerDay, minTemp, maxTemp);
-                        break;
-                    case "Bush":
-                        gardenPlants[x][y] = new Bush(x,y,name, parasites, requiredWaterPerDay, minTemp, maxTemp);
-                        break;
-                    case "Grass":
-                        gardenPlants[x][y] = new Grass(x,y,name, parasites, requiredWaterPerDay, minTemp, maxTemp);
-                        break;
-                }
+                gardenPlants[x][y] = plant;
             }
         }
     }
@@ -140,27 +118,7 @@ public class Garden {
         return plants;
     }
 
-    public Plant createPlantFromInput(
-            String name, String type, int waterReq,
-            int minTemp, int maxTemp, String parasites,
-            int x, int y
-    ) {
-        List<String> parasitesList = new ArrayList<>();
-        if (!parasites.isEmpty() && !parasites.equalsIgnoreCase("none")) {
-            for (String p : parasites.split(";")) {
-                String t = p.trim();
-                if (!t.isEmpty()) parasitesList.add(t);
-            }
-        }
 
-        return switch (type.toLowerCase()) {
-            case "flower" -> new Flower(x, y, name, parasitesList, waterReq, minTemp, maxTemp);
-            case "tree" -> new Tree(x, y, name, parasitesList, waterReq, minTemp, maxTemp);
-            case "bush" -> new Bush(x, y, name, parasitesList, waterReq, minTemp, maxTemp);
-            case "grass" -> new Grass(x, y, name, parasitesList, waterReq, minTemp, maxTemp);
-            default -> throw new IllegalArgumentException("Unknown plant type: " + type);
-        };
-    }
 
     public void putPlant(Plant plant) {
         gardenPlants[plant.getX()][plant.getY()] = plant;

@@ -13,6 +13,8 @@ import java.util.List;
 /// 6. Its daily water requirement that's needed to survive.
 /// 7. Its minimum and maximum acceptable temperature
 /// 8. Its internal heat index to show how it's coping with the outside temperature.
+/// 9. A flag to show whether it's alive or dead
+/// 10. A string to represent the path to it's icon image
 
 public abstract class Plant {
     final private int x;
@@ -27,8 +29,11 @@ public abstract class Plant {
     private double heatIndex;
     private int consecutiveZeroHealthDays = 0;
     private boolean dead = false;
+    private final String iconPath;
 
-    public Plant(int x, int y, String name, List<String> parasites, int waterRequirement, int minTemperature, int maxTemperature) {
+    private String notes;
+
+    public Plant(int x, int y, String name, List<String> parasites, int waterRequirement, int minTemperature, int maxTemperature, String iconPath, String notes) {
         this.x = x;
         this.y = y;
         this.name = name;
@@ -39,6 +44,8 @@ public abstract class Plant {
         this.moistureLevel = 0; //plant starts with no moisture, water plants once they are planted
         this.heatIndex = 1; //plant is initially unaffected by temperature
         this.attackedBy = new ArrayList<>(); //all plants start healthy and uninfected
+        this.iconPath = iconPath;
+        this.notes = notes;
     }
 
     /// plant's x coordinate in the grid
@@ -142,6 +149,14 @@ public abstract class Plant {
     /// Returns true if the plant is dead, which happens if it had spent 2 or more days with zero health
     public boolean isDead() {
         return dead;
+    }
+    /// Returns the path where the plants icon image is saved
+    public String getIconPath() {
+        return iconPath;
+    }
+    /// Returns notes to be shown in plant details
+    public String getNotes() {
+        return notes;
     }
 
 }

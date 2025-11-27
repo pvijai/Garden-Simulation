@@ -2,6 +2,7 @@ package com.example.garden_simulation.ui.utilities;
 
 import com.example.garden_simulation.garden.Garden;
 import com.example.garden_simulation.garden.plants.Plant;
+import com.example.garden_simulation.garden.plants.PlantFactory;
 import javafx.geometry.Insets;
 import javafx.scene.Node;
 import javafx.scene.control.*;
@@ -24,7 +25,7 @@ public class NewPlantDialog {
 
         Dialog<Plant> dialog = new Dialog<>();
         dialog.setTitle("Add New Plant");
-        dialog.setHeaderText("Enter plant information for spot (" + x + "," + y + ")");
+        dialog.setHeaderText("Choose plant type and subtype for (" + x + "," + y + ")");
 
         ButtonType addBtn =
                 new ButtonType("Add Plant", ButtonBar.ButtonData.OK_DONE);
@@ -35,78 +36,57 @@ public class NewPlantDialog {
         form.setVgap(10);
         form.setPadding(new Insets(10));
 
-        TextField nameField = new TextField();
-
         ComboBox<String> typeBox = new ComboBox<>();
-        typeBox.getItems().addAll("Flower", "Tree", "Bush", "Grass");
-        typeBox.setValue("Flower");
+        typeBox.getItems().addAll(PlantFactory.getPlantTypes());
+        typeBox.setPromptText("Select Type");
 
-        Spinner<Integer> waterSpinner =
-                new Spinner<>(6, 40, 10); // min 6 to simplify visualization
-        waterSpinner.setEditable(true);
+        ComboBox<String> subtypeBox = new ComboBox<>();
+        subtypeBox.setPromptText("Select Subtype");
+        subtypeBox.setDisable(true);
 
-        Spinner<Integer> minTempSpinner =
-                new Spinner<>(30, 100, 50);
-        minTempSpinner.setEditable(true);
+        // When type changes → populate subtypes
+        typeBox.valueProperty().addListener((obs, oldV, newV) -> {
+            subtypeBox.getItems().clear();
+            if (newV != null) {
+                subtypeBox.getItems().addAll(PlantFactory.getSubtypes(newV));
+                subtypeBox.setDisable(false);
+            } else {
+                subtypeBox.setDisable(true);
+            }
+        });
 
-        Spinner<Integer> maxTempSpinner =
-                new Spinner<>(40, 120, 85);
-        maxTempSpinner.setEditable(true);
-
-        TextField parasitesField = new TextField();
-        parasitesField.setPromptText("semicolon separated");
-
-        form.addRow(0, new Label("Name:*"), nameField);
-        form.addRow(1, new Label("Type:"), typeBox);
-        form.addRow(2, new Label("Water/day:"), waterSpinner);
-        form.addRow(3, new Label("Min Temp (F):"), minTempSpinner);
-        form.addRow(4, new Label("Max Temp (F):"), maxTempSpinner);
-        form.addRow(5, new Label("Parasites:"), parasitesField);
+        form.addRow(0, new Label("Type:"), typeBox);
+        form.addRow(1, new Label("Subtype:"), subtypeBox);
 
         dialog.getDialogPane().setContent(form);
 
-        // Disable add button until name is typed
         Node okButton = dialog.getDialogPane().lookupButton(addBtn);
         okButton.setDisable(true);
-        nameField.textProperty().addListener((obs, oldV, newV) ->
-                okButton.setDisable(newV.trim().isEmpty())
-        );
+
+        subtypeBox.valueProperty().addListener((obs, o, n) -> {
+            okButton.setDisable(n == null || n.isBlank());
+        });
 
         dialog.setResultConverter(btn -> {
-            if (btn == addBtn) {
-                String name = nameField.getText().trim();
-                String type = typeBox.getValue();
-                int waterReq = waterSpinner.getValue();
-                int minT = minTempSpinner.getValue();
-                int maxT = maxTempSpinner.getValue();
-                String parasites = parasitesField.getText().trim(); // may be empty
+            if (btn != addBtn) return null;
+            String type = typeBox.getValue();
+            String subtype = subtypeBox.getValue();
+            if (type == null || subtype == null) return null;
 
-                // Add new parasites to the master dictionary
-                if (!parasites.equalsIgnoreCase("none") && !parasites.isEmpty()) {
-                    String[] parasiteArray = parasites.split(";");
-                    for (String parasite : parasiteArray) {
-                        parasite = parasite.trim();
-                        if (!parasite.isEmpty() && !garden.parasiteDictionary.contains(parasite)) {
-                            logger.info("Adding new parasite vulnerability "+ parasite +" to parasites dictionary");
-                            garden.parasiteDictionary.add(parasite);
-                        }
-                    }
-                }
-
-                return garden.createPlantFromInput(
-                        name, type, waterReq,
-                        minT, maxT, parasites,
-                        x, y
-                );
+            Plant plant = PlantFactory.create(type, subtype, x, y);
+            if (plant == null) {
+                logger.warn("Failed to create plant {} of type {}", subtype, type);
             }
-            return null;
+            return plant;
         });
 
         dialog.showAndWait().ifPresent(plant -> {
-            // Put plant into the garden grid
-            garden.putPlant(plant);
-            logger.info("Added plant {} at ({},{})", plant.getName(), x, y);
-            if (refreshUi != null) refreshUi.run();
+            if (plant != null) {
+                garden.putPlant(plant);
+                logger.info("Added plant {} at ({},{})", plant.getName(), x, y);
+                if (refreshUi != null) refreshUi.run();
+            }
         });
     }
+
 }

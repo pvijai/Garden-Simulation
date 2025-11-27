@@ -58,7 +58,9 @@ public class GardenGrid {
 
 
     private VBox createPlantNode(Plant p) {
-        ImageView icon = new ImageView(getIconForPlant(p));
+        ImageView icon = new ImageView(new Image(Objects.requireNonNull(
+                getClass().getResourceAsStream(p.getIconPath())
+        )));
         icon.setFitWidth(40);
         icon.setFitHeight(40);
         icon.setPreserveRatio(true);
@@ -176,30 +178,5 @@ public class GardenGrid {
                 }
             }
         }
-    }
-
-    private Image getIconForPlant(Plant p) {
-        String className = p.getClass().getSimpleName().toLowerCase();
-        String file;
-        switch (className) {
-            case "flower":
-                file = "icon/flower.png";
-                break;
-            case "tree":
-                file = "icon/tree.png";
-                break;
-            case "bush":
-                file = "icon/bush.png";
-                break;
-            case "grass":
-                file = "icon/grass.png";
-                break;
-            default:
-                file = "icon/plant.png";
-        }
-
-        return new Image(Objects.requireNonNull(
-                getClass().getResourceAsStream("/" + file)
-        ));
     }
 }

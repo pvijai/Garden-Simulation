@@ -1,0 +1,27 @@
+package com.example.garden_simulation.garden.plants.bushes;
+
+import com.example.garden_simulation.garden.plants.PlantFactory;
+
+import java.util.List;
+
+public class Azalea extends Bush{
+    private static final String NAME = "Azalea";
+    private static final int WATER_REQUIREMENT = 18;
+    private static final int MIN_TEMPERATURE = 45;
+    private static final int MAX_TEMPERATURE = 75;
+    private static final List<String> PARASITES = List.of("Azalea Lace Bugs", "Spider Mites", "Root Rot Fungus", "Leaf Miners", "Powdery Mildew");
+    private static final String NOTES = "Prefers acidic soil";
+
+    private Azalea(int x, int y) {
+        super(x, y, NAME, PARASITES, WATER_REQUIREMENT, MIN_TEMPERATURE, MAX_TEMPERATURE, NOTES);
+    }
+    static {
+        PlantFactory.register("Bush", NAME, Azalea::create);
+    }
+    public static Azalea create(int x, int y) {
+        if (!isValid(NAME, WATER_REQUIREMENT, MIN_TEMPERATURE, MAX_TEMPERATURE)) {
+            return null;
+        }
+        return new Azalea(x, y);
+    }
+}
