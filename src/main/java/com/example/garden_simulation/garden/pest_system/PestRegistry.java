@@ -1,0 +1,145 @@
+package com.example.garden_simulation.garden.pest_system;
+
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+
+public final class PestRegistry {
+
+    /// Immutable map of pests and what kills them
+    public static final Map<Pest, List<PestKiller>> PEST_CONTROL_MAP;
+
+    static {
+        EnumMap<Pest, List<PestKiller>> map = new EnumMap<>(Pest.class);
+
+        map.put(Pest.AGAVE_SNOUT_WEEVIL,
+                List.of(PestKiller.PARASITIC_WASPS, PestKiller.NEMATODES));
+
+        map.put(Pest.APHIDS,
+                List.of(PestKiller.LADYBUGS, PestKiller.NEEM_OIL));
+
+        map.put(Pest.ANTHRACNOSE_FUNGUS,
+                List.of(PestKiller.FUNGICIDE, PestKiller.CHLOROTHALONIL));
+
+        map.put(Pest.ARMYWORMS,
+                List.of(PestKiller.BT_KURSTAKI, PestKiller.SPINOSAD));
+
+        map.put(Pest.AZALEA_LACE_BUGS,
+                List.of(PestKiller.LADYBUGS, PestKiller.INSECTICIDAL_SOAP));
+
+        map.put(Pest.BAGWORMS,
+                List.of(PestKiller.SPINOSAD, PestKiller.GROUND_BEETLES));
+
+        map.put(Pest.BILLBUGS,
+                List.of(PestKiller.NEMATODES, PestKiller.MILKY_SPORE));
+
+        map.put(Pest.BLACK_SPOT_FUNGUS,
+                List.of(PestKiller.SULFUR_FUNGICIDE, PestKiller.CHLOROTHALONIL));
+
+        map.put(Pest.BORERS,
+                List.of(PestKiller.PARASITIC_WASPS, PestKiller.SYSTEMATIC_INSECTICIDES));
+
+        map.put(Pest.BOXWOOD_LEAFMINER,
+                List.of(PestKiller.LADYBUGS, PestKiller.PARASITIC_WASPS));
+
+        map.put(Pest.BOXWOOD_PSYLLID,
+                List.of(PestKiller.INSECTICIDAL_SOAP, PestKiller.LADYBUGS));
+
+        map.put(Pest.BROWN_PATCH_FUNGUS,
+                List.of(PestKiller.PROPICONAZOLE, PestKiller.FUNGICIDE));
+
+        map.put(Pest.CEDAR_APPLE_RUST,
+                List.of(PestKiller.SULFUR_FUNGICIDE));
+
+        map.put(Pest.CHINCH_BUGS,
+                List.of(PestKiller.INSECTICIDAL_SOAP, PestKiller.SPINOSAD));
+
+        map.put(Pest.CUTWORMS,
+                List.of(PestKiller.BT, PestKiller.NEMATODES));
+
+        map.put(Pest.DOLLAR_SPOT_FUNGUS,
+                List.of(PestKiller.SULFUR_FUNGICIDE, PestKiller.FUNGICIDE));
+
+        map.put(Pest.FUNGAL_LEAF_SPOTS,
+                List.of(PestKiller.FUNGICIDE, PestKiller.CHLOROTHALONIL));
+
+        map.put(Pest.FUNGUS_GNATS,
+                List.of(PestKiller.NEMATODES, PestKiller.TRICHODERMA));
+
+        map.put(Pest.GALL_WASPS,
+                List.of(PestKiller.PARASITIC_WASPS));
+
+        map.put(Pest.GRUBS,
+                List.of(PestKiller.MILKY_SPORE, PestKiller.NEMATODES));
+
+        map.put(Pest.GYPSY_MOTHS,
+                List.of(PestKiller.BT_KURSTAKI, PestKiller.PARASITIC_WASPS));
+
+        map.put(Pest.JAPANESE_BEETLES,
+                List.of(PestKiller.MILKY_SPORE, PestKiller.NEMATODES));
+
+        map.put(Pest.JUNIPER_WEBWORM,
+                List.of(PestKiller.PARASITIC_WASPS));
+
+        map.put(Pest.LEAF_HOPPERS,
+                List.of(PestKiller.NEEM_OIL, PestKiller.INSECTICIDAL_SOAP));
+
+        map.put(Pest.LEAF_MINERS,
+                List.of(PestKiller.PARASITIC_WASPS, PestKiller.NEEM_OIL));
+
+        map.put(Pest.MEALYBUGS,
+                List.of(PestKiller.INSECTICIDAL_SOAP, PestKiller.LADYBUGS));
+
+        map.put(Pest.MITES,
+                List.of(PestKiller.PREDATORY_MITES));
+
+        map.put(Pest.NEEDLE_CAST_FUNGUS,
+                List.of(PestKiller.PROPICONAZOLE, PestKiller.FUNGICIDE));
+
+        map.put(Pest.PALM_WEEVILS,
+                List.of(PestKiller.SYSTEMATIC_INSECTICIDES));
+
+        map.put(Pest.PINE_BARK_BEETLE,
+                List.of(PestKiller.PARASITIC_WASPS));
+
+        map.put(Pest.POWDERY_MILDEW,
+                List.of(PestKiller.SULFUR_FUNGICIDE, PestKiller.NEEM_OIL));
+
+        map.put(Pest.ROOT_ROT,
+                List.of(PestKiller.TRICHODERMA, PestKiller.FUNGICIDE));
+
+        map.put(Pest.RUST_FUNGUS,
+                List.of(PestKiller.PROPICONAZOLE, PestKiller.FUNGICIDE));
+
+        map.put(Pest.SCALE_INSECTS,
+                List.of(PestKiller.NEEM_OIL, PestKiller.LADYBUGS));
+
+        map.put(Pest.SLUGS,
+                List.of(PestKiller.GROUND_BEETLES));
+
+        map.put(Pest.SNAKE_PLANT_THRIPS,
+                List.of(PestKiller.SPINOSAD));
+
+        map.put(Pest.SPITTLEBUGS,
+                List.of(PestKiller.INSECTICIDAL_SOAP));
+
+        map.put(Pest.SUNFLOWER_BEETLE,
+                List.of(PestKiller.NEMATODES, PestKiller.GROUND_BEETLES));
+
+        map.put(Pest.SUNFLOWER_MOTH,
+                List.of(PestKiller.BT_KURSTAKI, PestKiller.SPINOSAD));
+
+        map.put(Pest.THRIPS,
+                List.of(PestKiller.PREDATORY_MITES, PestKiller.SPINOSAD));
+
+        map.put(Pest.WHITE_MOLD,
+                List.of(PestKiller.FUNGICIDE, PestKiller.CHLOROTHALONIL));
+
+        map.put(Pest.WHITEFLIES,
+                List.of(PestKiller.LACEWINGS, PestKiller.INSECTICIDAL_SOAP));
+
+        PEST_CONTROL_MAP = Map.copyOf(map);
+    }
+
+    private PestRegistry() {}
+}

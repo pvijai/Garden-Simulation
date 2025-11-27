@@ -1,5 +1,6 @@
 package com.example.garden_simulation.garden.plants.trees;
 
+import com.example.garden_simulation.garden.pest_system.Pest;
 import com.example.garden_simulation.garden.plants.Plant;
 import com.example.garden_simulation.garden.plants.Validator;
 import org.apache.logging.log4j.LogManager;
@@ -19,7 +20,7 @@ public abstract class Tree extends Plant {
     private static final int MIN_MAX_TEMPERATURE = 85;
     private static final int MAX_MAX_TEMPERATURE = 110;
 
-    public Tree(int x, int y, String name, List<String> parasites, int waterRequirement, int minTemperature, int maxTemperature, String notes) {
+    public Tree(int x, int y, String name, List<Pest> parasites, int waterRequirement, int minTemperature, int maxTemperature, String notes) {
         super(x, y, name, parasites, waterRequirement, minTemperature, maxTemperature, ICON_PATH, notes);
     }
 

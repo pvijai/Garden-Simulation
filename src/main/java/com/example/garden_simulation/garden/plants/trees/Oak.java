@@ -1,5 +1,6 @@
 package com.example.garden_simulation.garden.plants.trees;
 
+import com.example.garden_simulation.garden.pest_system.Pest;
 import com.example.garden_simulation.garden.plants.PlantFactory;
 
 import java.util.List;
@@ -9,7 +10,7 @@ public class Oak extends Tree{
     private static final int WATER_REQUIREMENT = 40;
     private static final int MIN_TEMPERATURE = 30;
     private static final int MAX_TEMPERATURE = 100;
-    private static final List<String> PARASITES = List.of("Oak Wilt Fungus", "Gypsy Moths", "Gall Wasps", "Aphids", "Borers");
+    private static final List<Pest> PARASITES = List.of(Pest.APHIDS, Pest.BORERS, Pest.GALL_WASPS, Pest.GYPSY_MOTHS);
     private static final String NOTES = "Very sturdy; deep roots";
 
     private Oak(int x, int y) {

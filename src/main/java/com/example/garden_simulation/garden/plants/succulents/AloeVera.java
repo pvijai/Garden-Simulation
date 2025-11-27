@@ -1,5 +1,6 @@
 package com.example.garden_simulation.garden.plants.succulents;
 
+import com.example.garden_simulation.garden.pest_system.Pest;
 import com.example.garden_simulation.garden.plants.PlantFactory;
 
 import java.util.List;
@@ -9,7 +10,7 @@ public class AloeVera extends Succulent{
     private static final int WATER_REQUIREMENT = 5;
     private static final int MIN_TEMPERATURE = 50;
     private static final int MAX_TEMPERATURE = 95;
-    private static final List<String> PARASITES = List.of("Mealybugs", "Scale", "Root Rot", "Aphids", "Spider Mites");
+    private static final List<Pest> PARASITES = List.of(Pest.MEALYBUGS, Pest.SCALE_INSECTS, Pest.ROOT_ROT, Pest.APHIDS, Pest.MITES);
     private static final String NOTES = "Very drought-resistant";
 
     private AloeVera(int x, int y) {

@@ -1,5 +1,6 @@
 package com.example.garden_simulation.garden.plants.trees;
 
+import com.example.garden_simulation.garden.pest_system.Pest;
 import com.example.garden_simulation.garden.plants.PlantFactory;
 
 import java.util.List;
@@ -9,7 +10,7 @@ public class Pine extends Tree{
     private static final int WATER_REQUIREMENT = 25;
     private static final int MIN_TEMPERATURE = 15;
     private static final int MAX_TEMPERATURE = 95;
-    private static final List<String> PARASITES = List.of("Pine Bark Beetle", "Sawflies", "Needle Cast Fungus", "Aphids", "Root Rot");
+    private static final List<Pest> PARASITES = List.of(Pest.PINE_BARK_BEETLE,  Pest.NEEDLE_CAST_FUNGUS, Pest.APHIDS, Pest.ROOT_ROT);
     private static final String NOTES = "Very sturdy; deep roots";
     static {
         PlantFactory.register("Tree", NAME, Pine::create);

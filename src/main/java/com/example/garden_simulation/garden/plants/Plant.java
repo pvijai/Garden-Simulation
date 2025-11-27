@@ -1,5 +1,7 @@
 package com.example.garden_simulation.garden.plants;
 
+import com.example.garden_simulation.garden.pest_system.Pest;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -20,8 +22,8 @@ public abstract class Plant {
     final private int x;
     final private int y;
     final private String name;
-    final private List<String> parasites;
-    public final List<String> attackedBy;
+    final private List<Pest> parasites;
+    public final List<Pest> attackedBy;
     private int moistureLevel;
     final private int waterRequirement;
     final private int minTemperature;
@@ -33,7 +35,7 @@ public abstract class Plant {
 
     private String notes;
 
-    public Plant(int x, int y, String name, List<String> parasites, int waterRequirement, int minTemperature, int maxTemperature, String iconPath, String notes) {
+    public Plant(int x, int y, String name, List<Pest> parasites, int waterRequirement, int minTemperature, int maxTemperature, String iconPath, String notes) {
         this.x = x;
         this.y = y;
         this.name = name;
@@ -61,8 +63,11 @@ public abstract class Plant {
         return name;
     }
     /// Returns a list of parasites this plant is vulnerable to
-    public List<String> getParasites() {
+    public List<Pest> getParasites() {
         return parasites;
+    }
+    public List<String> getParasiteNames() {
+        return parasites.stream().map(Pest::toString).toList();
     }
     /// Returns current moisture level of the plant
     public int getMoistureLevel() {
@@ -91,19 +96,23 @@ public abstract class Plant {
         this.moistureLevel -= amount;
     }
     /// Returns a list of parasites that are currently infecting this plant
-    public List<String> getAttackedBy() {
+    public List<Pest> getAttackedBy() {
         return attackedBy;
+    }
+    public List<String> getAttackedByStrings() {
+        return attackedBy.stream().map(Pest::toString).toList();
     }
     /// Removes a parasite from the list of parasites infecting this plant
     /// @param parasite String name of the parasite to remove
     public void killParasites(String parasite) {
-        this.attackedBy.remove(parasite);
+        this.attackedBy.remove(Pest.getPestFromName(parasite));
     }
     /// Marks a parasite as active on this plant
     /// @param parasite String name of the parasite to set active on the plant
     public void setAffectedByParasite(String parasite) {
-        if (!attackedBy.contains(parasite)) {
-            attackedBy.add(parasite);
+        final Pest pest = Pest.getPestFromName(parasite);
+        if (!attackedBy.contains(pest)) {
+            attackedBy.add(pest);
         }
     }
     /// Returns a normalized value between 0 and 1 representing plant's moisture health

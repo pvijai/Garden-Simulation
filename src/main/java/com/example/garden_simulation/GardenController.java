@@ -2,7 +2,9 @@ package com.example.garden_simulation;
 
 import com.example.garden_simulation.api.GertenSimulationAPI;
 import com.example.garden_simulation.garden.Garden;
+import com.example.garden_simulation.garden.pest_system.Pest;
 import com.example.garden_simulation.garden.pest_system.PestControlSystem;
+import com.example.garden_simulation.garden.pest_system.PestRegistry;
 import com.example.garden_simulation.garden.plants.Plant;
 import com.example.garden_simulation.garden.watering_system.WaterSystem;
 
@@ -40,7 +42,7 @@ public class GardenController extends Application {
     private GertenSimulationAPI api;
 
     private Schedular schedular;
-    private List<String> allParasites = Collections.emptyList();
+  //  private List<String> allParasites = Collections.emptyList();
 
 
     @Override
@@ -100,7 +102,7 @@ public class GardenController extends Application {
                 tempController.getTempControlSystem()
         );
         api.initializeGarden();
-        buildParasiteList(api.getPlants());
+       // buildParasiteList(api.getPlants());
         refreshGrid();
 
         // Simulation clock
@@ -130,28 +132,10 @@ public class GardenController extends Application {
         return grid;
     }
 
-    private void buildParasiteList(Map<String, Object> plantDetails) {
-        Object parasitesObj = plantDetails.get("parasites");
-        if (!(parasitesObj instanceof List<?> outer)) {
-            allParasites = Collections.emptyList();
-            return;
-        }
-        List<String> all = new ArrayList<>();
-        for (Object row : outer) {
-            if (row instanceof List<?> inner) {
-                for (Object p : inner) {
-                    if (p instanceof String s && !s.isBlank()) {
-                        all.add(s);
-                    }
-                }
-            }
-        }
-        allParasites = all;
-    }
     private void startCentralScheduler(Garden garden) {
         // 10 seconds real time = 1 simulated hour
         // For Submission this should be set to 10 minutes which is 600_000
-        schedular = new Schedular(1_000L);
+        schedular = new Schedular(10_000L);
 
         // hourly: water consumption tick
         schedular.setOnHourTick(() -> {
@@ -209,7 +193,8 @@ public class GardenController extends Application {
 
 
     private String pickRandomParasite(Random random) {
-        if (allParasites == null || allParasites.isEmpty()) return null;
+        final List<String> allParasites = new ArrayList<>(PestRegistry.PEST_CONTROL_MAP.keySet()).stream().map(Pest::toString).toList();
+        if (allParasites.isEmpty()) return null;
         return allParasites.get(random.nextInt(allParasites.size()));
     }
 

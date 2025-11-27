@@ -1,5 +1,6 @@
 package com.example.garden_simulation.garden.plants.grass;
 
+import com.example.garden_simulation.garden.pest_system.Pest;
 import com.example.garden_simulation.garden.plants.PlantFactory;
 
 import java.util.List;
@@ -9,7 +10,7 @@ public class Bluegrass extends Grass{
     private static final int WATER_REQUIREMENT = 15;
     private static final int MIN_TEMPERATURE = 50;
     private static final int MAX_TEMPERATURE = 85;
-    private static final List<String> PARASITES = List.of("Billbugs", "Leaf Spot", "Necrotic Ring Spot", "Grubs", "Mites");
+    private static final List<Pest> PARASITES = List.of(Pest.BILLBUGS, Pest.FUNGAL_LEAF_SPOTS, Pest.GRUBS, Pest.MITES);
     private static final String NOTES = "Common lawn grass";
 
     private Bluegrass(int x, int y) {

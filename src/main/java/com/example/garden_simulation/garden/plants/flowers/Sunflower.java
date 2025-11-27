@@ -1,5 +1,6 @@
 package com.example.garden_simulation.garden.plants.flowers;
 
+import com.example.garden_simulation.garden.pest_system.Pest;
 import com.example.garden_simulation.garden.plants.PlantFactory;
 
 import java.util.List;
@@ -9,7 +10,7 @@ public class Sunflower extends Flower{
     private static final int WATER_REQUIREMENT = 20;
     private static final int MIN_TEMPERATURE = 50;
     private static final int MAX_TEMPERATURE = 95;
-    private static final List<String> PARASITES = List.of("Sunflower Moth", "Aphids", "Cutworms", "White Mold", "Sunflower Beetle");
+    private static final List<Pest> PARASITES = List.of(Pest.SUNFLOWER_MOTH, Pest.APHIDS, Pest.CUTWORMS, Pest.WHITE_MOLD, Pest.SUNFLOWER_BEETLE);
     private static final String NOTES = "Needs full sun; drought-tolerant once grown";
 
     private Sunflower(int x, int y) {

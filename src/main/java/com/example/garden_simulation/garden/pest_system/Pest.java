@@ -2,19 +2,17 @@ package com.example.garden_simulation.garden.pest_system;
 
 public enum Pest {
     AGAVE_SNOUT_WEEVIL,
-    APHIDS,
     ANTHRACNOSE_FUNGUS,
+    APHIDS,
     ARMYWORMS,
     AZALEA_LACE_BUGS,
     BAGWORMS,
     BILLBUGS,
     BLACK_SPOT_FUNGUS,
-    MITES,
     BORERS,
-    GRAY_MOLD,
     BOXWOOD_LEAFMINER,
     BOXWOOD_PSYLLID,
-    BROWN_BATCH_FUNGUS,
+    BROWN_PATCH_FUNGUS,
     CEDAR_APPLE_RUST,
     CHINCH_BUGS,
     CUTWORMS,
@@ -22,28 +20,50 @@ public enum Pest {
     FUNGAL_LEAF_SPOTS,
     FUNGUS_GNATS,
     GALL_WASPS,
+    GRAY_MOLD,
     GRUBS,
     GYPSY_MOTHS,
     JAPANESE_BEETLES,
     JUNIPER_WEBWORM,
-    LEAF_MINERS,
     LEAF_HOPPERS,
-    MEALY_BUGS,
+    LEAF_MINERS,
+    MEALYBUGS,
+    MITES,
     NEEDLE_CAST_FUNGUS,
-    ROOT_ROT,
     PALM_WEEVILS,
-    PINE_PARK_BEETLE,
+    PINE_BARK_BEETLE,
     POWDERY_MILDEW,
+    ROOT_ROT,
     RUST_FUNGUS,
     SCALE_INSECTS,
     SLUGS,
     SNAKE_PLANT_THRIPS,
     SPITTLEBUGS,
-    SUNFLOWER_BEETLES,
+    SUNFLOWER_BEETLE,
     SUNFLOWER_MOTH,
     THRIPS,
     WHITE_MOLD,
-    WHITEFLIES
+    WHITEFLIES;
+    /// Looks up Pest from name. Replaces spaces or hyphens with underscore and capitalizes name
+    public static Pest getPestFromName(String name) {
+        if (name == null || name.isBlank()) return null;
 
+        // Normalize input: remove spaces, hyphens, underscores, uppercase it
+        String normalized = name
+                .trim()
+                .replace("-", "_")
+                .replace(" ", "_")
+                .replace("__", "_")
+                .toUpperCase();
+
+        try {
+            return Pest.valueOf(normalized);
+        } catch (IllegalArgumentException ignored) {
+        }
+        return null; // Nothing matched
+    }
+    @Override
+    public String toString() {
+        return name().toLowerCase().replace('_', ' ');
+    }
 }
-

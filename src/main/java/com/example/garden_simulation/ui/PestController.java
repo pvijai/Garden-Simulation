@@ -2,7 +2,9 @@ package com.example.garden_simulation.ui;
 
 import com.example.garden_simulation.GardenController;
 import com.example.garden_simulation.garden.Garden;
+import com.example.garden_simulation.garden.pest_system.Pest;
 import com.example.garden_simulation.garden.pest_system.PestControlSystem;
+import com.example.garden_simulation.garden.pest_system.PestRegistry;
 import javafx.animation.FadeTransition;
 import javafx.animation.ParallelTransition;
 import javafx.animation.PauseTransition;
@@ -24,15 +26,13 @@ import java.util.List;
 public class PestController {
     private static final Logger logger = LogManager.getLogger(PestController.class);
     private final PestControlSystem pestControlSystem;
-    private GardenController gardenController;
-    private Garden garden;
+    private final GardenController gardenController;
     public PestController(GardenController gardenController, Garden garden) {
         this.gardenController = gardenController;
-        this.garden=garden;
         this.pestControlSystem = new PestControlSystem(garden);
     }
     public void showParasiteDialog() {
-        List<String> parasiteList = garden.parasiteDictionary;
+        List<String> parasiteList = PestRegistry.PEST_CONTROL_MAP.keySet().stream().map(Pest::toString).toList();
         Dialog<String> dialog = new Dialog<>();
         dialog.setTitle("Parasites");
         dialog.setHeaderText("Select a Parasite to launch in the Garden");

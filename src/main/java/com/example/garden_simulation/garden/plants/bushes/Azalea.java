@@ -1,5 +1,6 @@
 package com.example.garden_simulation.garden.plants.bushes;
 
+import com.example.garden_simulation.garden.pest_system.Pest;
 import com.example.garden_simulation.garden.plants.PlantFactory;
 
 import java.util.List;
@@ -9,7 +10,7 @@ public class Azalea extends Bush{
     private static final int WATER_REQUIREMENT = 18;
     private static final int MIN_TEMPERATURE = 45;
     private static final int MAX_TEMPERATURE = 75;
-    private static final List<String> PARASITES = List.of("Azalea Lace Bugs", "Spider Mites", "Root Rot Fungus", "Leaf Miners", "Powdery Mildew");
+    private static final List<Pest> PARASITES = List.of(Pest.AZALEA_LACE_BUGS, Pest.MITES, Pest.ROOT_ROT, Pest.LEAF_MINERS, Pest.POWDERY_MILDEW);
     private static final String NOTES = "Prefers acidic soil";
 
     private Azalea(int x, int y) {

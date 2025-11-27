@@ -1,5 +1,6 @@
 package com.example.garden_simulation.garden.plants.bushes;
 
+import com.example.garden_simulation.garden.pest_system.Pest;
 import com.example.garden_simulation.garden.plants.PlantFactory;
 
 import java.util.List;
@@ -9,7 +10,7 @@ public class Holly extends Bush{
     private static final int WATER_REQUIREMENT = 20;
     private static final int MIN_TEMPERATURE = 35;
     private static final int MAX_TEMPERATURE = 90;
-    private static final List<String> PARASITES = List.of("Scale Insects", "Leaf Miners", "Spider Mites", "Whiteflies");
+    private static final List<Pest> PARASITES = List.of(Pest.SCALE_INSECTS, Pest.LEAF_MINERS, Pest.MITES, Pest.WHITEFLIES);
     private static final String NOTES = "Hardy across climates";
 
     private Holly(int x, int y) {

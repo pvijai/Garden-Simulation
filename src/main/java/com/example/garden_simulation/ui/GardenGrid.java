@@ -8,9 +8,12 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
+import javafx.scene.control.Tooltip;
+import javafx.scene.effect.DropShadow;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
+import javafx.scene.paint.Color;
 
 import java.util.Map;
 import java.util.Objects;
@@ -41,16 +44,16 @@ public class GardenGrid {
     // Helper method to force rotation of progress bar
     private Node createVerticalGradientBar(double value, String gradientCss) {
         GradientProgressBar bar = new GradientProgressBar(value, gradientCss);
-        bar.setPrefWidth(50);   // horizontal length before rotation
-        bar.setMinWidth(50);
-        bar.setMaxWidth(50);
+        bar.setPrefWidth(60);   // horizontal length before rotation
+        bar.setMinWidth(60);
+        bar.setMaxWidth(60);
 
         bar.setRotate(-90);
 
         StackPane holder = new StackPane(bar);
-        holder.setPrefSize(8, 50);  // skinny + tall
-        holder.setMinSize(8, 50);
-        holder.setMaxSize(8, 50);
+        holder.setPrefSize(8, 60);  // skinny + tall
+        holder.setMinSize(8, 60);
+        holder.setMaxSize(8, 60);
         holder.setAlignment(Pos.CENTER);
 
         return holder;
@@ -61,23 +64,44 @@ public class GardenGrid {
         ImageView icon = new ImageView(new Image(Objects.requireNonNull(
                 getClass().getResourceAsStream(p.getIconPath())
         )));
-        icon.setFitWidth(40);
-        icon.setFitHeight(40);
+        icon.setFitWidth(50);
+        icon.setFitHeight(50);
         icon.setPreserveRatio(true);
 
-        final String mono = "linear-gradient(to right, #e3f2fd 0%, #1e88e5 100%)";
+        StackPane centerStack = new StackPane(icon);
+        centerStack.setAlignment(Pos.CENTER);
+
+        // If this plant is attacked by any pest, show a badge & highlight
+        if (!p.getAttackedBy().isEmpty()) {
+            // Small pest badge in top-right corner
+            ImageView pestBadgeIcon = new ImageView(new Image(Objects.requireNonNull(
+                    getClass().getResourceAsStream("/icon/pest.png")
+            )));
+            pestBadgeIcon.setFitWidth(25);
+            pestBadgeIcon.setFitHeight(25);
+            pestBadgeIcon.setPreserveRatio(true);
+
+            StackPane.setAlignment(pestBadgeIcon, Pos.TOP_LEFT);
+            centerStack.getChildren().add(pestBadgeIcon);
+
+            // Tooltip listing the pests
+            String pestsText = String.join(", ", p.getAttackedByStrings());
+            Tooltip tooltip = new Tooltip("Under attack by: " + pestsText);
+            Tooltip.install(centerStack, tooltip);
+        }
+
 
         // Bottom: health
         GradientProgressBar healthBar =
                 new GradientProgressBar(p.getHealthIndex(),
                         "linear-gradient(to right, #d32f2f 0%, #fbc02d 50%, #388e3c 100%)");
-        healthBar.setPrefWidth(55);
+        healthBar.setPrefWidth(60);
 
         // Top: parasites
         GradientProgressBar parasiteBar =
                 new GradientProgressBar(p.getParasiteIndex(),
                         "linear-gradient(to right, #e8d8c3 0%, #a47551 100%)");
-        parasiteBar.setPrefWidth(50);
+        parasiteBar.setPrefWidth(60);
 
 
         // store the bar for later updates
@@ -97,17 +121,24 @@ public class GardenGrid {
 
         // Arrange all the bars around the picture
         BorderPane surround = new BorderPane();
-        surround.setCenter(icon);
-       // if(!p.getParasites().isEmpty()){
-            surround.setTop(parasiteBar);
-       // }
+        surround.setCenter(centerStack);
+        surround.setTop(parasiteBar);
         surround.setBottom(healthBar);
         surround.setLeft(waterBar);
         surround.setRight(heatBar);
 
         surround.setPadding(new Insets(2));
-        surround.setPrefSize(70, 70);
-        surround.setMinSize(70, 70);
+        surround.setPrefSize(80, 80);
+        surround.setMinSize(80, 80);
+
+        if (!p.getAttackedBy().isEmpty()) {
+            DropShadow glow = new DropShadow();
+            glow.setColor(Color.web("#ff5252"));
+            glow.setRadius(15);
+            surround.setEffect(glow);
+        } else {
+            surround.setEffect(null);
+        }
 
         // Create monitor on demand (no shared field)
         surround.setOnMouseClicked(e -> new HealthMonitorController(p).showInfo());
@@ -119,7 +150,7 @@ public class GardenGrid {
 
     private StackPane createEmptyNode(int x, int y) {
         StackPane cell = new StackPane();
-        cell.setPrefSize(60, 60);
+        cell.setPrefSize(80, 80);
         cell.setStyle("""
                     -fx-background-color: #C8A98E;
                     -fx-border-color: #6B4F2A;

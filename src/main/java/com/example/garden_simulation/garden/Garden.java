@@ -84,7 +84,7 @@ public class Garden {
         for (int i = 0; i < width; i++) {
             for (int j = 0; j < length; j++) {
                 if (gardenPlants[i][j] != null) {
-                    plantParasites.add(gardenPlants[i][j].getParasites());
+                    plantParasites.add(gardenPlants[i][j].getParasiteNames());
                 }
             }
         }

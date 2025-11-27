@@ -23,8 +23,8 @@ public class PestControlSystem {
         logger.info("Launching parasite attack: {}", parasite);
 
         for (Plant plant : garden.getPlantsList()) {
-            List<String> vulnerabilities = plant.getParasites();
-            if (vulnerabilities.contains(parasite)) {
+            List<Pest> vulnerabilities = plant.getParasites();
+            if (vulnerabilities.contains(Pest.getPestFromName(parasite))) {
                 logger.info("Plant {} is vulnerable to {} → marking as attacked",
                         plant.getName(), parasite);
                 plant.setAffectedByParasite(parasite);
@@ -41,7 +41,7 @@ public class PestControlSystem {
         logger.info("Clearing parasite from garden: {}", parasite);
 
         for (Plant plant : garden.getPlantsList()) {
-            if (plant.getParasites().contains(parasite)) {
+            if (plant.getParasites().contains(Pest.getPestFromName(parasite))) {
                 plant.killParasites(parasite);
                 logger.info("Removed parasite {} from plant {}", parasite, plant.getName());
             }

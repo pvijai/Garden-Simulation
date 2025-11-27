@@ -1,5 +1,6 @@
 package com.example.garden_simulation.garden.plants.flowers;
 
+import com.example.garden_simulation.garden.pest_system.Pest;
 import com.example.garden_simulation.garden.plants.PlantFactory;
 
 import java.util.List;
@@ -9,7 +10,7 @@ public class Tulip extends Flower{
     private static final int WATER_REQUIREMENT = 10;
     private static final int MIN_TEMPERATURE = 45;
     private static final int MAX_TEMPERATURE = 75;
-    private static final List<String> PARASITES = List.of("Bulb Mites", "Aphids", "Slugs", "Gray Mold");
+    private static final List<Pest> PARASITES = List.of(Pest.MITES, Pest.APHIDS, Pest.SLUGS, Pest.GRAY_MOLD);
     private static final String NOTES = "Prefers cool springs";
 
     private Tulip(int x, int y) {
