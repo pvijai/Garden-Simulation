@@ -1,0 +1,24 @@
+package com.example.garden_simulation.garden.pest_system;
+
+public enum PestKiller {
+    NEMATODES,
+    SYSTEMATIC_INSECTICIDES,
+    LADYBUGS,
+    NEEM_OIL,
+    LACEWINGS,
+    FUNGICIDE,
+    CHLOROTHALONIL,
+    BT,
+    PARASITIC_WASPS,
+    SPINOSAD,
+    MILKY_SPORE,
+    SULFUR_FUNGICIDE,
+    PREDATORY_MITES,
+    PROPICONAZOLE,
+    GROUND_BEETLES,
+    BT_KURSTAKI,
+    INSECTICIDAL_SOAP,
+    TRICHODERMA,
+
+
+}

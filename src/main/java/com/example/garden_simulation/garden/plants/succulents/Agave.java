@@ -9,7 +9,7 @@ public class Agave extends Succulent{
     private static final int WATER_REQUIREMENT = 6;
     private static final int MIN_TEMPERATURE = 55;
     private static final int MAX_TEMPERATURE = 110;
-    private static final List<String> PARASITES = List.of("Agave Snout Weevil", "Scale", "Nematodes", "Fungal Leaf Spots", "Mites");
+    private static final List<String> PARASITES = List.of("Agave Snout Weevil", "Scale", "Fungal Leaf Spots", "Mites");
 
     private static final String NOTES = "Thrives in very hot climates";
 
