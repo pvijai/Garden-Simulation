@@ -10,6 +10,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.*;
 
+/// Handles all water logic in the system including sprinklers, raining and water consumption of plants
+/// Performs daily water sprinklers' passes over all the plants
+/// Consumes water on each UI time tick
+/// Applies rainfall simulation
 public class WaterSystem {
     private static final Logger logger = LogManager.getLogger(WaterSystem.class);
 

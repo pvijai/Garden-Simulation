@@ -74,10 +74,12 @@ public abstract class Plant {
         return maxTemperature;
     }
     /// Increases the plant's moisture level by a given amount
+    /// @param amount Integer amount to raise plant's moisture level
     public void increaseMoistureLevel(int amount) {
         this.moistureLevel += amount;
     }
     /// Decreases the plant's moisture level by a given amount
+    /// @param amount Integer amount to decrease plant's moisture level
     public void decreaseMoistureLevel(int amount) {
         this.moistureLevel -= amount;
     }
@@ -86,10 +88,12 @@ public abstract class Plant {
         return attackedBy;
     }
     /// Removes a parasite from the list of parasites infecting this plant
+    /// @param parasite String name of the parasite to remove
     public void killParasites(String parasite) {
         this.attackedBy.remove(parasite);
     }
     /// Marks a parasite as active on this plant
+    /// @param parasite String name of the parasite to set active on the plant
     public void setAffectedByParasite(String parasite) {
         if (!attackedBy.contains(parasite)) {
             attackedBy.add(parasite);
@@ -100,6 +104,7 @@ public abstract class Plant {
         return (double)this.moistureLevel / this.waterRequirement;
     }
     /// Sets plant's internal heat index'
+    /// @param heatIndex Double value fron 0 to 1 to set
     public void setHeatIndex(double heatIndex) {
         this.heatIndex = heatIndex;
     }
