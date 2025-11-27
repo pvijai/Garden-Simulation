@@ -5,7 +5,10 @@ import com.example.garden_simulation.garden.plants.Plant;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /// Handles Parasites attack and disposal logic in the garden
 public class PestControlSystem {
@@ -50,4 +53,48 @@ public class PestControlSystem {
         logger.info("Yay!!Parasite has been killed" +" | " +parasite );
         logger.info("-----------------------------------------------------------");
     }
+
+    public void tickDay() {
+        logger.info("Daily pest control check started...");
+
+        Set<Pest> activePests = new HashSet<>();
+
+        for (Plant plant : garden.getPlantsList()) {
+            activePests.addAll(new HashSet<>(plant.getAttackedBy()));
+        }
+
+        if (activePests.isEmpty()) {
+            logger.info("Daily pest control: no active pests found.");
+            logger.info("-----------------------------------------------------------");
+            return;
+        }
+
+        logger.info("Daily pest control: found active pests: {}", activePests);
+
+        for (Pest pest : activePests) {
+            releasePestKiller(pest);
+        }
+
+        logger.info("Daily pest control finished.");
+        logger.info("-----------------------------------------------------------");
+    }
+    public void releasePestKiller(Pest pest) {
+        var killers = PestRegistry.PEST_CONTROL_MAP
+                .getOrDefault(pest, Collections.emptyList());
+
+        if (killers.isEmpty()) {
+            logger.warn("No registered pest killers for {} – skipping control", pest);
+            return;
+        }
+
+        logger.info("Releasing pest killers {} against {}", killers, pest);
+
+        for (Plant plant : garden.getPlantsList()) {
+            if (plant.getAttackedBy().contains(pest)) {
+                plant.killParasites(pest.toString());
+                logger.info("  -> {} controlled on plant {}", pest, plant.getName());
+            }
+        }
+    }
+
 }

@@ -12,6 +12,9 @@ import java.util.concurrent.atomic.AtomicInteger;
  * After 6 ticks we consider that 1 simulated day has passed
  */
 public class Schedular {
+    // 10 seconds real time = 1 simulated 1/6th day
+    // For Submission this should be set to 10 minutes which is 600_000
+    public static final long TICK_INTERVAL = 1_000L;
 
     private static final Logger logger = LogManager.getLogger(Schedular.class);
 
@@ -22,8 +25,8 @@ public class Schedular {
     private Runnable onHourTick;   // called every simulated hour
     private Runnable onDayTick;    // called every simulated day (6 hours)
 
-    public Schedular(long tickMillis) {
-        this.tickMillis = tickMillis;
+    public Schedular() {
+        this.tickMillis = TICK_INTERVAL;
         this.executor = Executors.newSingleThreadScheduledExecutor(r -> {
             Thread t = new Thread(r, "SimulationScheduler");
             t.setDaemon(true);

@@ -27,12 +27,14 @@ import java.io.IOException;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
+
 public class GardenController extends Application {
 
     private static final Logger logger = LogManager.getLogger(GardenController.class);
 
     private GridPane grid;
     private WaterSystem waterSystem;
+    private PestControlSystem pestControlSystem;
     private TempController tempController;
     private RainController rainController;
     private BorderPane rootPane;
@@ -67,6 +69,7 @@ public class GardenController extends Application {
 
         Garden garden = new Garden(8, 8);
         waterSystem = new WaterSystem(garden);
+        pestControlSystem = new PestControlSystem(garden);
 
         Map<Plant, GradientProgressBar> parasiteBars = new HashMap<>();
 
@@ -133,9 +136,8 @@ public class GardenController extends Application {
     }
 
     private void startCentralScheduler(Garden garden) {
-        // 10 seconds real time = 1 simulated hour
-        // For Submission this should be set to 10 minutes which is 600_000
-        schedular = new Schedular(10_000L);
+
+        schedular = new Schedular();
 
         // hourly: water consumption tick
         schedular.setOnHourTick(() -> {
@@ -154,6 +156,8 @@ public class GardenController extends Application {
 
             // update plants' consecutiveZeroHealthDays and death
             garden.tickDay();
+
+            pestControlSystem.tickDay();
 
 
             // one random API event per day, like the spec
