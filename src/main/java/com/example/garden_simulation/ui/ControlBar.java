@@ -18,7 +18,7 @@ public class ControlBar {
                           RainController rainController,
                           PestController pestController,
                           TempController tempController,
-                          Runnable refreshUi) {
+                          Runnable refreshUi, Runnable logToggleAction) {
 
         root = new HBox(12);
         root.setPadding(new Insets(10));
@@ -28,6 +28,7 @@ public class ControlBar {
         Button parasiteBtn = new Button("🪲  Pest Attack!");
         Button rainBtn = new Button("⚡ Start Raining");
         Button tempBtn = new Button("🌡️ Set Temperature");
+        Button logToggleBtn = new Button("📜 Show Log");
 
         //water collected by plants due to rainfall
         rainBtn.setOnAction(e -> rainController.simulateRainEvent(5));
@@ -39,6 +40,15 @@ public class ControlBar {
         });
         tempBtn.setOnAction(e -> tempController.showTemperatureDialog());
 
+        logToggleBtn.setOnAction(e -> {
+            if (logToggleBtn.getText().contains("Show")) {
+                logToggleBtn.setText("📜 Hide Log");
+            } else {
+                logToggleBtn.setText("📜 Show Log");
+            }
+            logToggleAction.run();
+        });
+
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
@@ -49,7 +59,7 @@ public class ControlBar {
         clockBox.setPadding(new Insets(0, 10, 0, 30));
 
         root.getChildren().addAll(
-                waterBtn, rainBtn, parasiteBtn, tempBtn,
+                waterBtn, rainBtn, parasiteBtn, tempBtn, logToggleBtn,
                 spacer, clockBox
         );
     }

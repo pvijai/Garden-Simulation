@@ -13,18 +13,27 @@ import com.example.garden_simulation.ui.utilities.GradientProgressBar;
 import com.example.garden_simulation.ui.utilities.NewPlantDialog;
 import com.example.garden_simulation.ui.utilities.SimulationClock;
 
+import com.example.garden_simulation.ui.utilities.UiLog;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextArea;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
+import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.apache.logging.log4j.core.LoggerContext;
+import org.apache.logging.log4j.core.config.Configuration;
+import org.apache.logging.log4j.core.config.LoggerConfig;
 
 import java.io.IOException;
 import java.util.*;
+import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
 
@@ -44,7 +53,11 @@ public class GardenController extends Application {
     private GertenSimulationAPI api;
 
     private Schedular schedular;
-  //  private List<String> allParasites = Collections.emptyList();
+    private TextArea logArea;
+
+    private boolean showLog = false;
+    private VBox logBox;
+
 
 
     @Override
@@ -55,8 +68,30 @@ public class GardenController extends Application {
         rootPane.setPadding(new Insets(20));
 
         grid = new GridPane();
+
+        logArea = new TextArea();
+        logArea.setEditable(false);
+        logArea.setWrapText(true);
+        logArea.setPrefWidth(500);
+        logArea.setPrefHeight(850);
+        logArea.setStyle("""
+            -fx-font-family: Consolas, monospace;
+            -fx-font-size: 14px;
+        """);
+
+        logBox = new VBox(new Label("Simulation Log"), logArea);
+        logBox.setSpacing(4);
+        logBox.setVisible(false);
+        logBox.setPadding(new Insets(5));
+        logBox.setPrefWidth(500);
+        logBox.setPrefHeight(800);
+       // if(showLog){
+
+        //}
+
         rootPane.setCenter(grid);
 
+        attachUiLogger();
         initializeGarden();
 
         stage.setScene(new Scene(rootPane, 800, 800));
@@ -93,7 +128,8 @@ public class GardenController extends Application {
                 rainController,
                 pestController,
                 tempController,
-                this::refreshGrid
+                this::refreshGrid,
+                this::setShowLog
         );
 
         rootPane.setTop(controlBarView.getNode());
@@ -124,6 +160,17 @@ public class GardenController extends Application {
 
         // Start the background tick
         startCentralScheduler(garden);
+    }
+    private void setShowLog() {
+        showLog = !showLog;
+        logBox.setVisible(showLog);
+        if(showLog){
+            rootPane.setRight(logBox);
+
+        }
+        else{
+            rootPane.setRight(null);
+        }
     }
 
     //render the grid
@@ -216,4 +263,29 @@ public class GardenController extends Application {
             simulationClock.stop();
         }
     }
+
+    private void attachUiLogger() {
+        LoggerContext ctx = (LoggerContext) org.apache.logging.log4j.LogManager.getContext(false);
+        Configuration config = ctx.getConfiguration();
+
+        UiLog appender = new UiLog(
+                "UiLogAppender",
+                null,
+                null,          // you can plug in a Layout if you want
+                false,
+                logArea
+        );
+        appender.start();
+        config.addAppender(appender);
+
+        // Attach to all existing loggers
+        for (LoggerConfig loggerConfig : config.getLoggers().values()) {
+            loggerConfig.addAppender(appender, Level.INFO, null);
+        }
+        // Also attach to root logger
+        config.getRootLogger().addAppender(appender, Level.INFO, null);
+
+        ctx.updateLoggers();
+    }
+
 }
