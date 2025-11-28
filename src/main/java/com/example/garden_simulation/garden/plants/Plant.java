@@ -32,8 +32,8 @@ public abstract class Plant {
     private int consecutiveZeroHealthDays = 0;
     private final String iconPath;
     private double healthIndex;
-
-    private String notes;
+    private final String notes;
+    private double sprinklerAmount;
 
     public Plant(int x, int y, String name, List<Pest> parasites, int waterRequirement, int minTemperature, int maxTemperature, String iconPath, String notes) {
         this.x = x;
@@ -49,6 +49,7 @@ public abstract class Plant {
         this.iconPath = iconPath;
         this.notes = notes;
         this.healthIndex = 1;
+        this.sprinklerAmount = 0;
     }
 
     /// plant's x coordinate in the grid
@@ -174,4 +175,11 @@ public abstract class Plant {
         return notes;
     }
 
+    public double getSprinklerAmount() {
+        return sprinklerAmount;
+    }
+
+    public void setSprinklerAmount(double sprinklerAmount) {
+        this.sprinklerAmount = sprinklerAmount;
+    }
 }

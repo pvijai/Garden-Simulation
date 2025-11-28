@@ -35,10 +35,11 @@ public class WaterSystem {
 
         for(Plant plant: garden.getPlantsList()){
             if(plant.getMoistureLevel() < plant.getWaterRequirement()){
-                plant.increaseMoistureLevel(plant.getWaterRequirement() - plant.getMoistureLevel());
+                double waterNeeded = plant.getWaterRequirement() - plant.getMoistureLevel();
+                plant.increaseMoistureLevel(waterNeeded);
+                plant.setSprinklerAmount(waterNeeded);
             }
         }
-
     }
 
     // 1 hour should represent 1 full day in real life

@@ -1,9 +1,13 @@
 package com.example.garden_simulation.ui;
 
+import com.example.garden_simulation.Schedular;
 import com.example.garden_simulation.garden.Garden;
 import com.example.garden_simulation.garden.plants.Plant;
 import com.example.garden_simulation.ui.utilities.GradientProgressBar;
 import com.example.garden_simulation.ui.utilities.NewPlantDialog;
+import javafx.animation.FadeTransition;
+import javafx.animation.SequentialTransition;
+import javafx.animation.TranslateTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -14,6 +18,8 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
+import javafx.scene.shape.Circle;
+import javafx.util.Duration;
 
 import java.util.Map;
 import java.util.Objects;
@@ -102,7 +108,6 @@ public class GardenGrid {
             centerStack.getChildren().add(pestBadgeIcon);
         }
 
-
         // Bottom: health
         GradientProgressBar healthBar =
                 new GradientProgressBar(p.getHealthIndex(),
@@ -157,6 +162,13 @@ public class GardenGrid {
 
         VBox box = new VBox(surround);
         box.setAlignment(Pos.CENTER);
+
+        if (p.getSprinklerAmount() > 0) {
+            double intensity = Math.min(1.0, p.getSprinklerAmount() / (double) p.getWaterRequirement());
+            playSprinklerEffect(surround, intensity, p);
+        }
+
+
         return box;
     }
 
@@ -222,4 +234,72 @@ public class GardenGrid {
             }
         }
     }
+    public void playSprinklerEffect(Node plantNode, double intensity, Plant p) {
+
+        intensity = Math.max(0, Math.min(1, intensity));
+
+        if (!(plantNode instanceof Pane container)) {
+            return;
+        }
+
+        final double finalIntensity = intensity;
+
+        javafx.application.Platform.runLater(() -> {
+            int dropletCount = (int) (5 + finalIntensity * 100);
+
+            Pane layer = new Pane();
+            layer.setPickOnBounds(false);
+            layer.setMouseTransparent(true);
+
+            layer.prefWidthProperty().bind(container.widthProperty());
+            layer.prefHeightProperty().bind(container.heightProperty());
+
+            container.getChildren().add(layer);
+
+            for (int i = 0; i < dropletCount; i++) {
+                Circle drop = new Circle(2 + Math.random() * 2);
+                drop.setFill(Color.rgb(135, 206, 250, 0.7));
+                drop.setEffect(new DropShadow(5, Color.rgb(100, 149, 237, 0.8)));
+
+                double startX = container.getWidth() / 2 + Math.random() * 20 - 10;
+                double startY = container.getHeight() / 2 - 25 + Math.random() * 10;
+
+                drop.setTranslateX(startX);
+                drop.setTranslateY(startY);
+
+                layer.getChildren().add(drop);
+
+                TranslateTransition sprayUp =
+                        new TranslateTransition(Duration.millis(Math.min(Schedular.TICK_INTERVAL/3, 2000)), drop);
+                sprayUp.setByY(-15 - Math.random() * 15);
+                sprayUp.setByX(Math.random() * 20 - 10);
+
+                TranslateTransition fall =
+                        new TranslateTransition(Duration.millis(Math.min(Schedular.TICK_INTERVAL/3, 2000)), drop);
+                fall.setByY(40 + Math.random() * 20);
+
+                FadeTransition fade =
+                        new FadeTransition(Duration.millis(Math.min(Schedular.TICK_INTERVAL/3, 2000)), drop);
+                fade.setFromValue(1.0);
+                fade.setToValue(0.6);
+
+                SequentialTransition sequence =
+                        new SequentialTransition(sprayUp, fall, fade);
+
+                int finalI = i;
+                sequence.setOnFinished(e -> {
+                    layer.getChildren().remove(drop);
+                    if (finalI == dropletCount - 1) {
+                        container.getChildren().remove(layer);
+                        p.setSprinklerAmount(0);
+
+                    }
+                });
+
+                sequence.play();
+            }
+        });
+    }
+
+
 }
