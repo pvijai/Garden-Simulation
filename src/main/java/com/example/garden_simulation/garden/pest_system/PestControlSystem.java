@@ -22,34 +22,30 @@ public class PestControlSystem {
     }
     /// Applies a parasite attack on all the plants that are vulnerable to the given parasite
     /// @param parasite The name of the parasite that's currently attacking the garden
-    public void applyParasiteAttack(String parasite) {
+    public int applyParasiteAttack(String parasite) {
         logger.info("Launching parasite attack: {}", parasite);
-
+        int countPlantsAffected = 0;
         for (Plant plant : garden.getPlantsList()) {
             List<Pest> vulnerabilities = plant.getParasites();
             if (vulnerabilities.contains(Pest.getPestFromName(parasite))) {
                 logger.info("Plant {} is vulnerable to {} → marking as attacked",
                         plant.getName(), parasite);
                 plant.setAffectedByParasite(parasite);
+                countPlantsAffected++;
             }
         }
 
         logger.info("Parasite attack completed for {}", parasite);
         logger.info("-----------------------------------------------------------");
+        return countPlantsAffected;
     }
 
     /// Clears the given parasite from all the plants that are vulnerable in the garden
     /// @param parasite The name of the parasite to kill
     public void clearParasite(String parasite) {
         logger.info("Clearing parasite from garden: {}", parasite);
-
-        for (Plant plant : garden.getPlantsList()) {
-            if (plant.getParasites().contains(Pest.getPestFromName(parasite))) {
-                plant.killParasites(parasite);
-                logger.info("Removed parasite {} from plant {}", parasite, plant.getName());
-            }
-        }
-
+        Pest pest = Pest.getPestFromName(parasite);
+        releasePestKiller(pest);
         logger.info("Yay!!Parasite has been killed" +" | " +parasite );
         logger.info("-----------------------------------------------------------");
     }
@@ -87,7 +83,7 @@ public class PestControlSystem {
             return;
         }
 
-        logger.info("Releasing pest killers {} against {}", killers, pest);
+        logger.info("Releasing pest killers {} against {}", killers.stream().map(Enum::toString).toList().toString(), pest);
 
         for (Plant plant : garden.getPlantsList()) {
             if (plant.getAttackedBy().contains(pest)) {

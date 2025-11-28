@@ -65,19 +65,25 @@ public class PestController {
                 logger.info("Selected parasite to launch: {}", selectedParasite);
 
                 // apply parasites
-                pestControlSystem.applyParasiteAttack(selectedParasite);
-
-                // refresh grid to reflect changes
-                gardenController.refreshGrid();
-
-                // After 10 seconds, play gas effect and clear parasite from model
-                PauseTransition delay = new PauseTransition(Duration.seconds(10));
-                delay.setOnFinished(e -> {
-                    playGasEffect();
-                    pestControlSystem.clearParasite(selectedParasite);
+                int countPlantsAffected = pestControlSystem.applyParasiteAttack(selectedParasite);
+                if (countPlantsAffected > 0)
+                {
+                    logger.info("{} plants affected by parasite {}", countPlantsAffected, selectedParasite);
+                    // refresh grid to reflect changes
                     gardenController.refreshGrid();
-                });
-                delay.play();
+
+                    // After 10 seconds, play gas effect and clear parasite from model
+                    PauseTransition delay = new PauseTransition(Duration.seconds(10));
+                    delay.setOnFinished(e -> {
+                        playGasEffect();
+                        pestControlSystem.clearParasite(selectedParasite);
+                        gardenController.refreshGrid();
+                    });
+                    delay.play();
+                }else {
+                    logger.info("No plants affected by parasite {}", selectedParasite);
+                    logger.info("-----------------------------------------------------------");
+                }
             }
         });
     }

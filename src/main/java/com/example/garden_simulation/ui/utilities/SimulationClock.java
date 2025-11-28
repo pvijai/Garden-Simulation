@@ -50,7 +50,7 @@ public class SimulationClock {
         );
     }
 
-    public void onWaterConsumptionTick() {
+    public void onConsumptionTick() {
         int ticks = consumptionTicks.incrementAndGet();
 
         // 6 ticks = 1 simulated day (because you consume 1/6 water per tick)
@@ -59,7 +59,6 @@ public class SimulationClock {
         if (ticks % 6 == 0) {
             int day = simulatedDays.incrementAndGet();
             dayLabel.setText("Day: " + day);
-            logger.info("=== Simulated Day {} completed ===", day);
         }
     }
 

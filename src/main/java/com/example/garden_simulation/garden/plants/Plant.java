@@ -155,7 +155,6 @@ public abstract class Plant {
         healthIndex -= (1 - getHeatLevelIndex()) / 3;
         healthIndex -= (1 - getParasiteIndex()) / 3;
         healthIndex = Math.max(0, healthIndex);
-        System.out.println("hna updateDaily: " + healthIndex + "");
         double h = getHealthIndex();
         if (h <= 0.0) consecutiveZeroHealthDays++;
         else consecutiveZeroHealthDays = 0;

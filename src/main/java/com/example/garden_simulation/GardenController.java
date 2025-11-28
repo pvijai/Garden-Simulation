@@ -156,7 +156,7 @@ public class GardenController extends Application {
         waterSystem.setOnTickUi(this::refreshGrid);
 
         // count “days” based on water consumption ticks
-        waterSystem.setOnConsumptionTick(simulationClock::onWaterConsumptionTick);
+        waterSystem.setOnConsumptionTick(simulationClock::onConsumptionTick);
 
         // Start the background tick
         startCentralScheduler(garden);
@@ -208,7 +208,8 @@ public class GardenController extends Application {
 
 
             // one random API event per day, like the spec
-            int eventType = random.nextInt(3); // 0 rain, 1 temp, 2 parasite
+            //int eventType = random.nextInt(3); // 0 rain, 1 temp, 2 parasite
+            int eventType = 2;
 
             switch (eventType) {
                 case 0 -> {

@@ -18,5 +18,10 @@ public enum PestKiller {
     SPINOSAD,
     SULFUR_FUNGICIDE,
     SYSTEMATIC_INSECTICIDES,
-    TRICHODERMA
+    TRICHODERMA;
+
+    @Override
+    public String toString() {
+        return name().toLowerCase().replace('_', ' ');
+    }
 }
