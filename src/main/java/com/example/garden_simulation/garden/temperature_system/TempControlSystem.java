@@ -41,10 +41,11 @@ public class TempControlSystem {
     public int getTargetTemp() {
         return targetTemp;
     }
-
-    public void applyTemperatureEffect(int temp) {
+    public void setTemperature(int temp) {
         this.currentTemp = temp;
+    }
 
+    public void tickDay() {
         int tooCold = 0;
         int tooHot = 0;
 
@@ -55,12 +56,12 @@ public class TempControlSystem {
             minTemp = Math.max(minTemp, p.getMinTemperature());
             maxTemp = Math.min(maxTemp, p.getMaxTemperature());
 
-            if (temp < p.getMinTemperature()) {
+            if (currentTemp < p.getMinTemperature()) {
                 logger.info("Plant {} below minimum temperature ({}°F)",
                         p.getName(), p.getMinTemperature());
                 p.setHeatIndex(Math.max(p.getHeatLevelIndex() - (1.0 / 3.0), 0.0));
                 tooCold++;
-            } else if (temp > p.getMaxTemperature()) {
+            } else if (currentTemp > p.getMaxTemperature()) {
                 logger.info("Plant {} above maximum temperature ({}°F)",
                         p.getName(), p.getMaxTemperature());
                 p.setHeatIndex(Math.max(p.getHeatLevelIndex() - (1.0 / 3.0), 0.0));
@@ -68,11 +69,11 @@ public class TempControlSystem {
             } else {
                 logger.info("Plant {} within acceptable temperature range: ({}°F, {}°F)",
                         p.getName(), p.getMinTemperature(), p.getMaxTemperature());
-                p.setHeatIndex(Math.min(p.getHeatLevelIndex() + (1.0 / 3.0), 1.0));
+                p.setHeatIndex(1);
             }
         }
 
-        logger.info("Applied temperature effects for {}°F", temp);
+        logger.info("Applied temperature effects for {}°F", currentTemp);
         logger.info("{} plants were under their minimum temperature", tooCold);
         logger.info("{} plants were above their maximum temperature", tooHot);
 

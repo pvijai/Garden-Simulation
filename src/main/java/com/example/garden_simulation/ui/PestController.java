@@ -1,6 +1,7 @@
 package com.example.garden_simulation.ui;
 
 import com.example.garden_simulation.GardenController;
+import com.example.garden_simulation.Schedular;
 import com.example.garden_simulation.garden.Garden;
 import com.example.garden_simulation.garden.pest_system.Pest;
 import com.example.garden_simulation.garden.pest_system.PestControlSystem;
@@ -27,9 +28,9 @@ public class PestController {
     private static final Logger logger = LogManager.getLogger(PestController.class);
     private final PestControlSystem pestControlSystem;
     private final GardenController gardenController;
-    public PestController(GardenController gardenController, Garden garden) {
+    public PestController(GardenController gardenController, PestControlSystem pestControlSystem) {
         this.gardenController = gardenController;
-        this.pestControlSystem = new PestControlSystem(garden);
+        this.pestControlSystem = pestControlSystem;
     }
     public void showParasiteDialog() {
         List<String> parasiteList = PestRegistry.PEST_CONTROL_MAP.keySet().stream().map(Pest::toString).toList();
@@ -72,8 +73,8 @@ public class PestController {
                     // refresh grid to reflect changes
                     gardenController.refreshGrid();
 
-                    // After 10 seconds, play gas effect and clear parasite from model
-                    PauseTransition delay = new PauseTransition(Duration.seconds(10));
+                    // After 1 tick or 10 seconds, play gas effect and clear parasite from model
+                    PauseTransition delay = new PauseTransition(Duration.millis(Math.min(Schedular.TICK_INTERVAL, 10000)));
                     delay.setOnFinished(e -> {
                         playGasEffect();
                         pestControlSystem.clearParasite(selectedParasite);

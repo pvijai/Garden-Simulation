@@ -6,6 +6,7 @@ import com.example.garden_simulation.garden.pest_system.Pest;
 import com.example.garden_simulation.garden.pest_system.PestControlSystem;
 import com.example.garden_simulation.garden.pest_system.PestRegistry;
 import com.example.garden_simulation.garden.plants.Plant;
+import com.example.garden_simulation.garden.temperature_system.TempControlSystem;
 import com.example.garden_simulation.garden.watering_system.WaterSystem;
 
 import com.example.garden_simulation.ui.*;
@@ -44,6 +45,7 @@ public class GardenController extends Application {
     private GridPane grid;
     private WaterSystem waterSystem;
     private PestControlSystem pestControlSystem;
+    private TempControlSystem tempControlSystem;
     private TempController tempController;
     private RainController rainController;
     private BorderPane rootPane;
@@ -105,12 +107,13 @@ public class GardenController extends Application {
         Garden garden = new Garden(8, 8);
         waterSystem = new WaterSystem(garden);
         pestControlSystem = new PestControlSystem(garden);
+        tempControlSystem = new TempControlSystem(garden);
 
         Map<Plant, GradientProgressBar> parasiteBars = new HashMap<>();
 
         rainController = new RainController(this, rootPane, waterSystem);
-        PestController pestController = new PestController(this, garden);
-        tempController = new TempController(this, garden, grid);
+        PestController pestController = new PestController(this, pestControlSystem);
+        tempController = new TempController(this, tempControlSystem, grid);
 
         NewPlantDialog plantDialog = new NewPlantDialog(garden, logger, this::refreshGrid);
 
@@ -137,8 +140,8 @@ public class GardenController extends Application {
         api = new GertenSimulationAPI(
                 garden,
                 waterSystem,
-                new PestControlSystem(garden),
-                tempController.getTempControlSystem()
+                pestControlSystem,
+                tempControlSystem
         );
         api.initializeGarden();
        // buildParasiteList(api.getPlants());
@@ -200,6 +203,7 @@ public class GardenController extends Application {
             logger.info("=== Simulated Day {} begins ===", day);
 
             waterSystem.tickDay();
+            tempControlSystem.tickDay();
 
             // update plants' consecutiveZeroHealthDays and death
             garden.tickDay();
@@ -208,8 +212,8 @@ public class GardenController extends Application {
 
 
             // one random API event per day, like the spec
-            //int eventType = random.nextInt(3); // 0 rain, 1 temp, 2 parasite
-            int eventType = 2;
+            int eventType = random.nextInt(3); // 0 rain, 1 temp, 2 parasite
+            //int eventType = 1;
 
             switch (eventType) {
                 case 0 -> {

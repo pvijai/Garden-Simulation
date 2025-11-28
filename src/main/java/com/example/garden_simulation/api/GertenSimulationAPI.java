@@ -67,8 +67,8 @@ public class GertenSimulationAPI {
     /// @param temp The temperature value in Fahrenheit to affect the garden
     public void temperature(int temp) {
         logger.info("[API] temperature({}) called", temp);
-
-        tempControlSystem.applyTemperatureEffect(temp);
+        tempControlSystem.setTemperature(temp);
+        tempControlSystem.tickDay();
 
         logger.info("Temperature effects applied: {} F", temp);
     }
