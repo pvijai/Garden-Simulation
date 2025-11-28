@@ -6,6 +6,7 @@ import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.ToggleButton;
 import javafx.scene.layout.*;
 
 public class ControlBar {
@@ -15,10 +16,14 @@ public class ControlBar {
     private final Label dayLabel;
 
     public ControlBar(WaterSystem waterSystem,
-                          RainController rainController,
-                          PestController pestController,
-                          TempController tempController,
-                          Runnable refreshUi, Runnable logToggleAction) {
+                      RainController rainController,
+                      PestController pestController,
+                      TempController tempController,
+                      Runnable refreshUi,
+                      Runnable logToggleAction,
+                      Runnable onPauseSimulation,
+                      Runnable onResumeSimulation,
+                      Runnable onRestartSimulation) {
 
         root = new HBox(12);
         root.setPadding(new Insets(10));
@@ -29,6 +34,9 @@ public class ControlBar {
         Button rainBtn = new Button("⚡ Start Raining");
         Button tempBtn = new Button("🌡️ Set Temperature");
         Button logToggleBtn = new Button("📜 Show Log");
+        Button restartBtn = new Button("🔄 Restart");
+        ToggleButton pauseBtn = new ToggleButton("⏸ Pause");
+
 
         //water collected by plants due to rainfall
         rainBtn.setOnAction(e -> rainController.simulateRainEvent(5));
@@ -48,6 +56,18 @@ public class ControlBar {
             }
             logToggleAction.run();
         });
+        restartBtn.setOnAction(e -> {
+            if (onRestartSimulation != null) onRestartSimulation.run();
+        });
+        pauseBtn.setOnAction(e -> {
+            if (pauseBtn.isSelected()) {
+                pauseBtn.setText("▶ Resume");
+                if (onPauseSimulation != null) onPauseSimulation.run();
+            } else {
+                pauseBtn.setText("⏸ Pause");
+                if (onResumeSimulation != null) onResumeSimulation.run();
+            }
+        });
 
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
@@ -60,7 +80,7 @@ public class ControlBar {
 
         root.getChildren().addAll(
                 waterBtn, rainBtn, parasiteBtn, tempBtn, logToggleBtn,
-                spacer, clockBox
+                spacer, restartBtn, pauseBtn, clockBox
         );
     }
 

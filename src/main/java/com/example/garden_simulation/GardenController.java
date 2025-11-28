@@ -60,6 +60,8 @@ public class GardenController extends Application {
     private boolean showLog = false;
     private VBox logBox;
 
+    private boolean paused = false;
+
 
 
     @Override
@@ -132,7 +134,10 @@ public class GardenController extends Application {
                 pestController,
                 tempController,
                 this::refreshGrid,
-                this::setShowLog
+                this::setShowLog,
+                this::pauseSimulation,
+                this::resumeSimulation,
+                this::restartSimulation
         );
 
         rootPane.setTop(controlBarView.getNode());
@@ -266,6 +271,42 @@ public class GardenController extends Application {
         }
         if (simulationClock != null) {
             simulationClock.stop();
+        }
+    }
+    private void pauseSimulation() {
+        if (paused) return;
+        paused = true;
+        logger.info("Simulation paused");
+        if (schedular != null) schedular.pause();
+        if (simulationClock != null) simulationClock.pause();
+    }
+
+    private void resumeSimulation() {
+        if (!paused) return;
+        paused = false;
+        logger.info("Simulation resumed");
+        if (schedular != null) schedular.resume();
+        if (simulationClock != null) simulationClock.resume();
+    }
+    private void restartSimulation() {
+        logger.info("Restarting simulation...");
+
+        // stop current background things
+        stop();
+
+        paused = false;
+
+        logArea.clear();
+        logArea.appendText("=== Simulation restarted ===\n");
+
+        // Clear grid
+        grid.getChildren().clear();
+
+        // Rebuild everything
+        try {
+            initializeGarden();
+        } catch (IOException e) {
+            logger.error("Failed to restart simulation", e);
         }
     }
 

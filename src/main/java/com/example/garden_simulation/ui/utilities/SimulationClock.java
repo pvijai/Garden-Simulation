@@ -67,4 +67,16 @@ public class SimulationClock {
             runtimeTimeline.stop();
         }
     }
+    public void pause() {
+        if (runtimeTimeline != null) {
+            runtimeTimeline.pause();
+        }
+    }
+
+    public void resume() {
+        if (runtimeTimeline != null) {
+            runtimeTimeline.play();
+        }
+    }
+
 }

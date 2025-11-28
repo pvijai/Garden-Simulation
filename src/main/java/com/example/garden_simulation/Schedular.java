@@ -15,6 +15,8 @@ public class Schedular {
     // 10 seconds real time = 1 simulated 1/6th day
     // For Submission this should be set to 10 minutes which is 600_000
     public static final long TICK_INTERVAL = 10_000L;
+    private volatile boolean paused = false;
+
 
     private static final Logger logger = LogManager.getLogger(Schedular.class);
 
@@ -61,6 +63,9 @@ public class Schedular {
     }
 
     private void tick() {
+        if (paused) {
+            return;
+        }
         int tick = tickCount.incrementAndGet();
 
         if (onHourTick != null) {
@@ -71,5 +76,14 @@ public class Schedular {
         if (tick % 6 == 0 && onDayTick != null) {
             onDayTick.run();
         }
+    }
+    public void pause() {
+        paused = true;
+        logger.info("Simulation paused");
+    }
+
+    public void resume() {
+        paused = false;
+        logger.info("Simulation resumed");
     }
 }
