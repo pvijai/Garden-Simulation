@@ -89,6 +89,18 @@ public class GardenGrid {
             Tooltip tooltip = new Tooltip("Under attack by: " + pestsText);
             Tooltip.install(centerStack, tooltip);
         }
+        if(p.isDead()){
+            //Dead icon on the plant icon to show it's dead
+            ImageView pestBadgeIcon = new ImageView(new Image(Objects.requireNonNull(
+                    getClass().getResourceAsStream("/icon/dead.png")
+            )));
+            pestBadgeIcon.setFitWidth(25);
+            pestBadgeIcon.setFitHeight(25);
+            pestBadgeIcon.setPreserveRatio(true);
+
+            StackPane.setAlignment(pestBadgeIcon, Pos.CENTER);
+            centerStack.getChildren().add(pestBadgeIcon);
+        }
 
 
         // Bottom: health

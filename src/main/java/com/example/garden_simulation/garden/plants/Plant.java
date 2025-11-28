@@ -24,14 +24,14 @@ public abstract class Plant {
     final private String name;
     final private List<Pest> parasites;
     public final List<Pest> attackedBy;
-    private int moistureLevel;
+    private double moistureLevel;
     final private int waterRequirement;
     final private int minTemperature;
     final private int maxTemperature;
     private double heatIndex;
     private int consecutiveZeroHealthDays = 0;
-    private boolean dead = false;
     private final String iconPath;
+    private double healthIndex;
 
     private String notes;
 
@@ -48,6 +48,7 @@ public abstract class Plant {
         this.attackedBy = new ArrayList<>(); //all plants start healthy and uninfected
         this.iconPath = iconPath;
         this.notes = notes;
+        this.healthIndex = 1;
     }
 
     /// plant's x coordinate in the grid
@@ -70,7 +71,7 @@ public abstract class Plant {
         return parasites.stream().map(Pest::toString).toList();
     }
     /// Returns current moisture level of the plant
-    public int getMoistureLevel() {
+    public double getMoistureLevel() {
         return moistureLevel;
     }
     /// Returns plant's daily water requirement
@@ -87,13 +88,17 @@ public abstract class Plant {
     }
     /// Increases the plant's moisture level by a given amount
     /// @param amount Integer amount to raise plant's moisture level
-    public void increaseMoistureLevel(int amount) {
+    public void increaseMoistureLevel(double amount) {
         this.moistureLevel += amount;
     }
     /// Decreases the plant's moisture level by a given amount
     /// @param amount Integer amount to decrease plant's moisture level
-    public void decreaseMoistureLevel(int amount) {
-        this.moistureLevel -= amount;
+    public void decreaseMoistureLevel(double amount) {
+        if (this.moistureLevel - amount < 0) {
+            this.moistureLevel = 0;
+        }else{
+            this.moistureLevel -= amount;
+        }
     }
     /// Returns a list of parasites that are currently infecting this plant
     public List<Pest> getAttackedBy() {
@@ -117,7 +122,7 @@ public abstract class Plant {
     }
     /// Returns a normalized value between 0 and 1 representing plant's moisture health
     public double getMoistureLevelIndex() {
-        return (double)this.moistureLevel / this.waterRequirement;
+        return this.moistureLevel / this.waterRequirement;
     }
     /// Sets plant's internal heat index'
     /// @param heatIndex Double value fron 0 to 1 to set
@@ -142,22 +147,24 @@ public abstract class Plant {
     /// Depends on all moisture level, heat index and parasiteIndex
     /// Health index is 1 for a completely healthy plant and zero for a dying plant.
     public double getHealthIndex() {  // 1 for completely healthy, 0 for dying
-        double healthParameters = Math.max(0,getMoistureLevelIndex() + getHeatLevelIndex() + getParasiteIndex());
-        return healthParameters/3;
+        return healthIndex;
     }
     /// Updates the number of days the plant consumed with zero health level
     public void updateDaily() {
+        healthIndex -= (1 - getMoistureLevelIndex()) / 3;
+        healthIndex -= (1 - getHeatLevelIndex()) / 3;
+        healthIndex -= (1 - getParasiteIndex()) / 3;
+        healthIndex = Math.max(0, healthIndex);
+        System.out.println("hna updateDaily: " + healthIndex + "");
         double h = getHealthIndex();
         if (h <= 0.0) consecutiveZeroHealthDays++;
         else consecutiveZeroHealthDays = 0;
 
-        if (consecutiveZeroHealthDays >= 2) {
-            dead = true;
-        }
+
     }
     /// Returns true if the plant is dead, which happens if it had spent 2 or more days with zero health
     public boolean isDead() {
-        return dead;
+        return consecutiveZeroHealthDays >= 2;
     }
     /// Returns the path where the plants icon image is saved
     public String getIconPath() {

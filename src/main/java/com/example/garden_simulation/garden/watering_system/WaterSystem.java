@@ -45,20 +45,17 @@ public class WaterSystem {
     // tick hour represents simulated 4 hours
     // 1 simulated hour should be run in 10 minutes
     public void tickHour() {
-        logger.info("Consuming 1/6th of water per plant (hourly tick)");
+        logger.info("Consuming 1/6th of water per plant");
 
         List<Plant> plants = new ArrayList<>(garden.getPlantsList());
         for (Plant plant : plants) {
-            int perTick = Math.max(1, plant.getWaterRequirement() / 6);
-            int available = Math.max(0, plant.getMoistureLevel());
-            int consume = Math.min(perTick, available);
-            if (consume > 0) {
-                plant.decreaseMoistureLevel(consume);
-            }
-            logger.info("{} | moisture={} | requirement={}",
-                    plant.getName(), plant.getMoistureLevel(), plant.getWaterRequirement());
+            double perTickWaterToConsume =  (double) plant.getWaterRequirement() / 6;
+                plant.decreaseMoistureLevel(perTickWaterToConsume);
+
+//            logger.info("{} | moisture={} | requirement={}",
+//                    plant.getName(), plant.getMoistureLevel(), plant.getWaterRequirement());
         }
-        logger.info("---------------------------------------------------------------------");
+      //  logger.info("---------------------------------------------------------------------");
 
         if (onConsumptionTick != null) {
             Platform.runLater(onConsumptionTick);
@@ -92,7 +89,7 @@ public class WaterSystem {
             if (plant == null) continue;
 
             if (plant.getMoistureLevel() <=2) {
-                int waterNeeded = plant.getWaterRequirement() - plant.getMoistureLevel();
+                double waterNeeded = plant.getWaterRequirement() - plant.getMoistureLevel();
                 logger.info("Auto-watering " + plant.getName() + " | moisture=" + plant.getMoistureLevel() + " | Water requirement=" + plant.getWaterRequirement());
                 plant.increaseMoistureLevel(waterNeeded);
             }
