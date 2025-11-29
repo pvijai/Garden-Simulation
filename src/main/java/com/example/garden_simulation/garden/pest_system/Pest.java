@@ -50,7 +50,21 @@ public enum Pest {
     THIRPS,
     LILY_BEETLES,
     CATERPILLARS,
-    CINCH_BUGS;
+    CINCH_BUGS,
+    TAR_SPOT_FUNGUS,
+    BRONZE_BIRCH_BORER,
+    WILLOW_BEETLE,
+    CANKER,
+    PALM_WEEVIL,
+    FUSARIUM_WILT,
+    CHERRY_SLUG,
+    BROWN_ROT,
+    BARK_BEETLES,
+    APPLE_MAGGOT,
+    CODLING_MOTH,
+    FIRE_BLIGHT,
+    DOGWOOD_BORER,
+    ANTHRACNOSE;
     /// Looks up Pest from name. Replaces spaces or hyphens with underscore and capitalizes name
     public static Pest getPestFromName(String name) {
         if (name == null || name.isBlank()) return null;

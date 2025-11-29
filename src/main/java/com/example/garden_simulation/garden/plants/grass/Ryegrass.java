@@ -9,7 +9,7 @@ public class Ryegrass extends Grass{
     private static final String NAME = "Ryegrass";
     private static final int WATER_REQUIREMENT = 14;
     private static final int MIN_TEMPERATURE = 42;
-    private static final int MAX_TEMPERATURE = 80;
+    private static final int MAX_TEMPERATURE = 85;
     private static final List<Pest> PARASITES = List.of(Pest.GRUBS, Pest.FUNGAL_LEAF_SPOTS, Pest.BILLBUGS);
     private static final String NOTES = "Fast germination, often used for overseeding";
 
