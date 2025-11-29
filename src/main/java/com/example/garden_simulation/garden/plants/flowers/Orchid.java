@@ -10,7 +10,7 @@ public class Orchid extends Flower{
     private static final int WATER_REQUIREMENT = 12;
     private static final int MIN_TEMPERATURE = 55;
     private static final int MAX_TEMPERATURE = 80;
-    private static final List<Pest> PARASITES = List.of(Pest.MEALYBUGS, Pest.SCALE_INSECTS, Pest.SPIDER_MITES, Pest.THIRPS);
+    private static final List<Pest> PARASITES = List.of(Pest.MEALYBUGS, Pest.SCALE_INSECTS, Pest.SPIDER_MITES, Pest.THRIPS);
     private static final String NOTES = "High humidity needed, delicate roots";
 
     private Orchid(int x, int y) {

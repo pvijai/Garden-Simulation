@@ -47,7 +47,6 @@ public enum Pest {
     LACE_BUGS,
     WEEVILS,
     SPIDER_MITES,
-    THIRPS,
     LILY_BEETLES,
     CATERPILLARS,
     CINCH_BUGS,

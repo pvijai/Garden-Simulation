@@ -10,7 +10,7 @@ public class Rose extends Bush{
     private static final int WATER_REQUIREMENT = 25;
     private static final int MIN_TEMPERATURE = 40;
     private static final int MAX_TEMPERATURE = 85;
-    private static final List<Pest> PARASITES = List.of(Pest.APHIDS, Pest.SPIDER_MITES, Pest.THIRPS, Pest.JAPANESE_BEETLES);
+    private static final List<Pest> PARASITES = List.of(Pest.APHIDS, Pest.SPIDER_MITES, Pest.THRiPS, Pest.JAPANESE_BEETLES);
     private static final String NOTES = "Thorny stems, fragrant flowers";
 
     private Rose(int x, int y) {

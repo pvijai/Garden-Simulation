@@ -147,9 +147,6 @@ public final class PestRegistry {
         map.put(Pest.SPIDER_MITES,
                 List.of(PestKiller.PREDATORY_MITES, PestKiller.INSECTICIDAL_SOAP));
 
-        map.put(Pest.THIRPS,
-                List.of(PestKiller.SPINOSAD, PestKiller.NEEM_OIL));
-
         map.put(Pest.LILY_BEETLES,
                 List.of(PestKiller.INSECTICIDAL_SOAP, PestKiller.SPINOSAD));
 

@@ -10,7 +10,7 @@ public class Petunia extends Flower{
     private static final int WATER_REQUIREMENT = 17;
     private static final int MIN_TEMPERATURE = 52;
     private static final int MAX_TEMPERATURE = 86;
-    private static final List<Pest> PARASITES = List.of(Pest.APHIDS, Pest.THIRPS, Pest.CATERPILLARS);
+    private static final List<Pest> PARASITES = List.of(Pest.APHIDS, Pest.THRIPS, Pest.CATERPILLARS);
     private static final String NOTES = "Continuous bloomer, good for containers";
 
     private Petunia(int x, int y) {
