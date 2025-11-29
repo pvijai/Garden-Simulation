@@ -138,6 +138,69 @@ public final class PestRegistry {
         map.put(Pest.WHITEFLIES,
                 List.of(PestKiller.LACEWINGS, PestKiller.INSECTICIDAL_SOAP));
 
+        map.put(Pest.LACE_BUGS,
+                List.of(PestKiller.INSECTICIDAL_SOAP, PestKiller.NEEM_OIL));
+
+        map.put(Pest.WEEVILS,
+                List.of(PestKiller.NEMATODES, PestKiller.PARASITIC_WASPS));
+
+        map.put(Pest.SPIDER_MITES,
+                List.of(PestKiller.PREDATORY_MITES, PestKiller.INSECTICIDAL_SOAP));
+
+        map.put(Pest.THIRPS,
+                List.of(PestKiller.SPINOSAD, PestKiller.NEEM_OIL));
+
+        map.put(Pest.LILY_BEETLES,
+                List.of(PestKiller.INSECTICIDAL_SOAP, PestKiller.SPINOSAD));
+
+        map.put(Pest.CATERPILLARS,
+                List.of(PestKiller.BT_KURSTAKI, PestKiller.SPINOSAD));
+
+        map.put(Pest.CINCH_BUGS,
+                List.of(PestKiller.INSECTICIDAL_SOAP, PestKiller.NEMATODES));
+
+        map.put(Pest.TAR_SPOT_FUNGUS,
+                List.of(PestKiller.FUNGICIDE, PestKiller.CHLOROTHALONIL));
+
+        map.put(Pest.BRONZE_BIRCH_BORER,
+                List.of(PestKiller.PARASITIC_WASPS, PestKiller.SYSTEMATIC_INSECTICIDES));
+
+        map.put(Pest.WILLOW_BEETLE,
+                List.of(PestKiller.INSECTICIDAL_SOAP, PestKiller.SPINOSAD));
+
+        map.put(Pest.CANKER,
+                List.of(PestKiller.FUNGICIDE, PestKiller.PROPICONAZOLE));
+
+        map.put(Pest.PALM_WEEVIL,
+                List.of(PestKiller.SYSTEMATIC_INSECTICIDES, PestKiller.PARASITIC_WASPS));
+
+        map.put(Pest.FUSARIUM_WILT,
+                List.of(PestKiller.TRICHODERMA, PestKiller.FUNGICIDE));
+
+        map.put(Pest.CHERRY_SLUG,
+                List.of(PestKiller.INSECTICIDAL_SOAP, PestKiller.SPINOSAD));
+
+        map.put(Pest.BROWN_ROT,
+                List.of(PestKiller.FUNGICIDE, PestKiller.PROPICONAZOLE));
+
+        map.put(Pest.BARK_BEETLES,
+                List.of(PestKiller.PARASITIC_WASPS, PestKiller.SYSTEMATIC_INSECTICIDES));
+
+        map.put(Pest.APPLE_MAGGOT,
+                List.of(PestKiller.SPINOSAD, PestKiller.PARASITIC_WASPS));
+
+        map.put(Pest.CODLING_MOTH,
+                List.of(PestKiller.BT_KURSTAKI, PestKiller.SPINOSAD));
+
+        map.put(Pest.FIRE_BLIGHT,
+                List.of(PestKiller.CHLOROTHALONIL, PestKiller.FUNGICIDE));
+
+        map.put(Pest.DOGWOOD_BORER,
+                List.of(PestKiller.PARASITIC_WASPS, PestKiller.SYSTEMATIC_INSECTICIDES));
+
+        map.put(Pest.ANTHRACNOSE,
+                List.of(PestKiller.FUNGICIDE, PestKiller.CHLOROTHALONIL));
+
         PEST_CONTROL_MAP = Map.copyOf(map);
     }
 
