@@ -43,7 +43,14 @@ public enum Pest {
     SUNFLOWER_MOTH,
     THRIPS,
     WHITE_MOLD,
-    WHITEFLIES;
+    WHITEFLIES,
+    LACE_BUGS,
+    WEEVILS,
+    SPIDER_MITES,
+    THIRPS,
+    LILY_BEETLES,
+    CATERPILLARS,
+    CINCH_BUGS;
     /// Looks up Pest from name. Replaces spaces or hyphens with underscore and capitalizes name
     public static Pest getPestFromName(String name) {
         if (name == null || name.isBlank()) return null;
