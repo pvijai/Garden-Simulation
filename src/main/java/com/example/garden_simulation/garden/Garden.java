@@ -17,7 +17,6 @@ public class Garden {
     private final int width;
     private final int length;
     private final Plant[][] gardenPlants;
-    public List<String> parasiteDictionary;
     public Plant[][] getGardenPlants() {
         return gardenPlants;
     }
@@ -25,7 +24,6 @@ public class Garden {
     public Garden(int width, int length) {
         this.width = width;
         this.length = length;
-        parasiteDictionary=new ArrayList<>();
         this.gardenPlants = new Plant[width][length];
     }
 
