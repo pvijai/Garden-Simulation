@@ -14,7 +14,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class Schedular {
     // 10 seconds real time = 1 simulated 1/6th day
     // For Submission this should be set to 10 minutes which is 600_000
-    public static final long TICK_INTERVAL = 10_000L;
+    public static final long TICK_INTERVAL = 2_000L;
     private volatile boolean paused = false;
 
 

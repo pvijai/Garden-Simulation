@@ -22,8 +22,8 @@ public class TempControlSystem {
         this.garden = garden;
         this.heat = false;
         this.cool = false;
-        this.targetTemp = 0;
-        this.currentTemp = 0;
+        this.targetTemp = 75;
+        this.currentTemp = 75;
     }
 
     public int getCurrentTemp() {

@@ -123,7 +123,7 @@ public abstract class Plant {
     }
     /// Returns a normalized value between 0 and 1 representing plant's moisture health
     public double getMoistureLevelIndex() {
-        return this.moistureLevel / this.waterRequirement;
+        return Math.min(this.moistureLevel / this.waterRequirement, 1);
     }
     /// Sets plant's internal heat index'
     /// @param heatIndex Double value fron 0 to 1 to set
@@ -152,13 +152,27 @@ public abstract class Plant {
     }
     /// Updates the number of days the plant consumed with zero health level
     public void updateDaily() {
+        if(isDead()) return;
+        if(getMoistureLevelIndex() == 1 && getHeatLevelIndex() == 1 && getParasiteIndex() == 1){
+            healthIndex = 1;
+            consecutiveZeroHealthDays = 0;
+            return;
+        }
         healthIndex -= (1 - getMoistureLevelIndex()) / 3;
         healthIndex -= (1 - getHeatLevelIndex()) / 3;
         healthIndex -= (1 - getParasiteIndex()) / 3;
         healthIndex = Math.max(0, healthIndex);
         double h = getHealthIndex();
-        if (h <= 0.0) consecutiveZeroHealthDays++;
-        else consecutiveZeroHealthDays = 0;
+        if (h <= 0.0)
+        {
+            consecutiveZeroHealthDays++;
+            System.out.println("Consecutive Zero Health Days: " + consecutiveZeroHealthDays);
+            System.out.println(name + " is dying!");
+            System.out.println(getMoistureLevelIndex() + " " + getHeatLevelIndex() + " " + getParasiteIndex());
+        }
+        else {
+            consecutiveZeroHealthDays = 0;
+        }
 
 
     }

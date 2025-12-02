@@ -16,7 +16,7 @@ import org.apache.logging.log4j.Logger;
 public class TempController {
 
     // Get tick from Schedular to have one time controller.
-    // Plant's temperature will change by the rate of 5 degrees in an hour
+    // Plant's temperature will change by the rate of 5 degrees in a real hour
     private static final Duration TEMP_EFFECT_DURATION =
             Duration.millis((double) Schedular.TICK_INTERVAL / 20);
     private static final Logger logger = LogManager.getLogger(TempController.class);
@@ -139,13 +139,6 @@ public class TempController {
     }
 
     private void showTemperatureEffect() {
-        // If temperature has never been set, keep default garden green
-        if (currentTemp <= 0) {
-            grid.setBackground(new Background(
-                    new BackgroundFill(Color.web("#006400"), CornerRadii.EMPTY, Insets.EMPTY)
-            ));
-            return;
-        }
 
         // Base colors
         Color coldColor = Color.rgb(30, 144, 255);   // blue

@@ -270,12 +270,12 @@ public class GardenGrid {
                 layer.getChildren().add(drop);
 
                 TranslateTransition sprayUp =
-                        new TranslateTransition(Duration.millis(Math.min(Schedular.TICK_INTERVAL/3, 2000)), drop);
+                        new TranslateTransition(Duration.millis(Math.max(Schedular.TICK_INTERVAL/3, 2000)), drop);
                 sprayUp.setByY(-15 - Math.random() * 15);
                 sprayUp.setByX(Math.random() * 20 - 10);
 
                 TranslateTransition fall =
-                        new TranslateTransition(Duration.millis(Math.min(Schedular.TICK_INTERVAL/3, 2000)), drop);
+                        new TranslateTransition(Duration.millis(Math.max(Schedular.TICK_INTERVAL/3, 2000)), drop);
                 fall.setByY(40 + Math.random() * 20);
 
                 FadeTransition fade =
