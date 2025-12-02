@@ -21,6 +21,7 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 import javafx.util.Duration;
 
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 
@@ -30,6 +31,7 @@ public class GardenGrid {
     private final GridPane grid;
     private final Map<Plant, GradientProgressBar> parasiteBars;
     private final NewPlantDialog plantDialog;
+    private final Map<String, Image> imageCache = new HashMap<>();
 
     public GardenGrid(Garden garden,
                           GridPane grid,
@@ -65,11 +67,12 @@ public class GardenGrid {
         return holder;
     }
 
+    private Image getCachedImage(String path) {
+        return imageCache.computeIfAbsent(path, k -> new Image(Objects.requireNonNull(getClass().getResourceAsStream(k))));
+    }
 
     private VBox createPlantNode(Plant p) {
-        ImageView icon = new ImageView(new Image(Objects.requireNonNull(
-                getClass().getResourceAsStream(p.getIconPath())
-        )));
+        ImageView icon = new ImageView(getCachedImage(p.getIconPath()));
         icon.setFitWidth(50);
         icon.setFitHeight(50);
         icon.setPreserveRatio(true);
@@ -80,9 +83,7 @@ public class GardenGrid {
         // If this plant is attacked by any pest, show a badge & highlight
         if (!p.getAttackedBy().isEmpty()) {
             // Small pest badge in top-right corner
-            ImageView pestBadgeIcon = new ImageView(new Image(Objects.requireNonNull(
-                    getClass().getResourceAsStream("/icon/pest.png")
-            )));
+            ImageView pestBadgeIcon = new ImageView(getCachedImage("/icon/pest.png"));
             pestBadgeIcon.setFitWidth(25);
             pestBadgeIcon.setFitHeight(25);
             pestBadgeIcon.setPreserveRatio(true);
@@ -97,9 +98,7 @@ public class GardenGrid {
         }
         if(p.isDead()){
             //Dead icon on the plant icon to show it's dead
-            ImageView pestBadgeIcon = new ImageView(new Image(Objects.requireNonNull(
-                    getClass().getResourceAsStream("/icon/dead.png")
-            )));
+            ImageView pestBadgeIcon = new ImageView(getCachedImage("/icon/dead.png"));
             pestBadgeIcon.setFitWidth(25);
             pestBadgeIcon.setFitHeight(25);
             pestBadgeIcon.setPreserveRatio(true);
@@ -270,12 +269,12 @@ public class GardenGrid {
                 layer.getChildren().add(drop);
 
                 TranslateTransition sprayUp =
-                        new TranslateTransition(Duration.millis(Math.max(Schedular.TICK_INTERVAL/3, 2000)), drop);
+                        new TranslateTransition(Duration.millis(Math.min(Schedular.TICK_INTERVAL/3, 2000)), drop); // max animation time should take 2 second to keep things moving smoothly
                 sprayUp.setByY(-15 - Math.random() * 15);
                 sprayUp.setByX(Math.random() * 20 - 10);
 
                 TranslateTransition fall =
-                        new TranslateTransition(Duration.millis(Math.max(Schedular.TICK_INTERVAL/3, 2000)), drop);
+                        new TranslateTransition(Duration.millis(Math.min(Schedular.TICK_INTERVAL/3, 2000)), drop);
                 fall.setByY(40 + Math.random() * 20);
 
                 FadeTransition fade =

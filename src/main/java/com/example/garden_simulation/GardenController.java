@@ -207,18 +207,11 @@ public class GardenController extends Application {
             int day = dayCounter.incrementAndGet();
             logger.info("=== Simulated Day {} begins ===", day);
 
-            waterSystem.tickDay();
-            tempControlSystem.tickDay();
-
-            // update plants' consecutiveZeroHealthDays and death
-            garden.tickDay();
-
-            pestControlSystem.tickDay();
 
 
             // one random API event per day, like the spec
-            //int eventType = random.nextInt(3); // 0 rain, 1 temp, 2 parasite
-            int eventType = 1;
+            int eventType = random.nextInt(3); // 0 rain, 1 temp, 2 parasite
+            //int eventType = 1;
 
             switch (eventType) {
                 case 0 -> {
@@ -229,7 +222,8 @@ public class GardenController extends Application {
                 case 1 -> {
                     int temp = 40 + random.nextInt(81); // 40–120
                     logger.info("Day {}: temperature({})", day, temp);
-                    Platform.runLater(() -> tempController.setTemperature(temp));
+                   // Platform.runLater(() -> tempController.setTemperature(temp));
+                    tempControlSystem.setTemperature(temp);
                 }
                 case 2 -> {
                     String parasiteName = pickRandomParasite( random);
@@ -242,6 +236,19 @@ public class GardenController extends Application {
                     }
                 }
             }
+            waterSystem.tickDay();
+            tempControlSystem.tickDay();
+
+            // update plants' consecutiveZeroHealthDays and death
+            garden.tickDay();
+
+            pestControlSystem.tickDay();
+
+            // keep updating temperature daily regardless of the event
+            Platform.runLater(() -> {
+                tempController.refreshFromModel();
+                refreshGrid();
+            });
 
             logger.info("=== Simulated Day {} end ===", day);
             if(day == 24){

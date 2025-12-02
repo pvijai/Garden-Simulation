@@ -41,30 +41,39 @@ public class TempController {
 
     public void setTemperature(int temp) {
         logger.info("Temperature set to {}", temp);
-        stop(); // Stop any ongoing temperature effects
 
-        refreshTemperature(temp);
+        // Update the model temperature immediately
+        tempControlSystem.setTemperature(temp);
 
-        // Start gradual heating/cooling if needed
+        // Get UI state from the model state
+        refreshFromModel();
+    }
+
+
+    public void refreshFromModel() {
+        this.currentTemp = tempControlSystem.getCurrentTemp();
+        this.heat = tempControlSystem.isHeat();
+        this.cool = tempControlSystem.isCool();
+        this.targetTemp = tempControlSystem.getTargetTemp();
+
+        // Stop any old animation before starting a new one
+        stop();
+
+        // Apply background color for the current temperature
+        showTemperatureEffect();
+
+        // Start gradual heating/cooling if the model requests it
         if (heat) {
             heating(targetTemp);
         } else if (cool) {
             cooling(targetTemp);
         }
+        gardenController.refreshGrid();
     }
 
     // Used by gradualHeat / gradualCool
-    public void refreshTemperature(int temp) {
-        this.currentTemp = temp;
-
-        tempControlSystem.setTemperature(temp);
-        //tempControlSystem.tickDay();
-
-        // Re-read heat/cool decision on each step
-        this.heat = tempControlSystem.isHeat();
-        this.cool = tempControlSystem.isCool();
-        this.targetTemp = tempControlSystem.getTargetTemp();
-
+    private void applyStepTemperature() {
+        tempControlSystem.setTemperature(currentTemp);
         showTemperatureEffect();
         gardenController.refreshGrid();
     }
@@ -80,32 +89,24 @@ public class TempController {
 
     private void gradualHeat() {
         if (currentTemp >= targetTemp) {
-            logger.info("Heating complete - reached target temp {}°F", targetTemp);
+            logger.info("Heating complete - reached target temp {}°F - (current:{}°F)", targetTemp, currentTemp);
             stopHeating();
             return;
         }
         currentTemp++;
         logger.info("Heating: now {}°F (target: {}°F)", currentTemp, targetTemp);
-        refreshTemperature(currentTemp);
 
-        // If model says we no longer need heating, stop
-        if (!heat) {
-            stopHeating();
-        }
+        applyStepTemperature();
     }
 
     private void stopHeating() {
-        if (tempTimeline != null) {
-            tempTimeline.stop();
-            tempTimeline = null;
-        }
-        heat = false;
+        stop();
         showTemperatureEffect();
         logger.info("Heating stopped");
     }
 
     private void cooling(int target) {
-        logger.info("Cooling down the garden... (target: {}°F)", target);
+        logger.info("Cooling down the garden... (target: {}°F) - (current:{}°F)", target, currentTemp);
         tempTimeline = new Timeline(
                 new KeyFrame(TEMP_EFFECT_DURATION, e -> gradualCool())
         );
@@ -121,23 +122,15 @@ public class TempController {
         }
         currentTemp--;
         logger.info("Cooling: now {}°F (target: {}°F)", currentTemp, targetTemp);
-        refreshTemperature(currentTemp);
 
-        if (!cool) {
-            stopCooling();
-        }
+        applyStepTemperature();
     }
 
     private void stopCooling() {
-        if (tempTimeline != null) {
-            tempTimeline.stop();
-            tempTimeline = null;
-        }
-        cool = false;
+        stop();
         showTemperatureEffect();
         logger.info("Cooling stopped");
     }
-
     private void showTemperatureEffect() {
 
         // Base colors
@@ -190,11 +183,17 @@ public class TempController {
         dialog.showAndWait().ifPresent(this::setTemperature);
     }
 
+    // Only the model can reset cool and heat flags not the ui
+    // The Ui then gts these flags from the model state
     public void stop() {
-        if (heat) {
-            stopHeating();
-        } else if (cool) {
-            stopCooling();
+        if (tempTimeline != null) {
+            tempTimeline.stop();
+            tempTimeline = null;
         }
+//        if (heat) {
+//            stopHeating();
+//        } else if (cool) {
+//            stopCooling();
+//        }
     }
 }
