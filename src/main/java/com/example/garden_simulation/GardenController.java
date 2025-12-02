@@ -89,10 +89,6 @@ public class GardenController extends Application {
         logBox.setPadding(new Insets(5));
         logBox.setPrefWidth(500);
         logBox.setPrefHeight(800);
-       // if(showLog){
-
-        //}
-
         rootPane.setCenter(grid);
 
         attachUiLogger();

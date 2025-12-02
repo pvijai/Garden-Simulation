@@ -2,7 +2,6 @@ package com.example.garden_simulation.ui;
 
 import com.example.garden_simulation.GardenController;
 import com.example.garden_simulation.Schedular;
-import com.example.garden_simulation.garden.Garden;
 import com.example.garden_simulation.garden.pest_system.Pest;
 import com.example.garden_simulation.garden.pest_system.PestControlSystem;
 import com.example.garden_simulation.garden.pest_system.PestRegistry;
