@@ -1,6 +1,8 @@
 package com.example.garden_simulation.garden.plants;
 
 import com.example.garden_simulation.garden.pest_system.Pest;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -19,6 +21,8 @@ import java.util.List;
 /// 10. A string to represent the path to it's icon image
 
 public abstract class Plant {
+    private static final Logger logger = LogManager.getLogger(Plant.class);
+    
     final private int x;
     final private int y;
     final private String name;
@@ -168,9 +172,8 @@ public abstract class Plant {
         if (h <= 0.0)
         {
             consecutiveZeroHealthDays++;
-            System.out.println("Consecutive Zero Health Days: " + consecutiveZeroHealthDays);
-            System.out.println(name + " is dying!");
-            System.out.println(getMoistureLevelIndex() + " " + getHeatLevelIndex() + " " + getParasiteIndex());
+            logger.warn("Plant {} is dying! Consecutive Zero Health Days: {} | moistureIndex={} | heatIndex={} | parasiteIndex={}",
+                    name, consecutiveZeroHealthDays, getMoistureLevelIndex(), getHeatLevelIndex(), getParasiteIndex());
         }
         else {
             consecutiveZeroHealthDays = 0;
@@ -178,7 +181,7 @@ public abstract class Plant {
 
 
     }
-    /// Returns true if the plant is dead, which happens if it had spent 2 or more days with zero health
+    /// Returns true if the plant is dead, which happens if it had spent more days with zero health than it's allotted survival
     public boolean isDead() {
         return consecutiveZeroHealthDays >= maxSurvivalDays;
     }
@@ -201,5 +204,8 @@ public abstract class Plant {
 
     public void setMaxSurvivalDays(int maxSurvivalDays) {
         this.maxSurvivalDays = maxSurvivalDays;
+    }
+    public int getMaxSurvivalDays() {
+        return maxSurvivalDays;
     }
 }

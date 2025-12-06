@@ -92,15 +92,19 @@ public class Garden {
     public void initGarden() {
         try {
             loadFromCsv();
-
         } catch (IOException e) {
-            System.out.println("Error in loading CSV file: " + e.getMessage());
+            logger.error("Error in loading CSV file: {}", e.getMessage(), e);
+            // Continue operating even if CSV loading fails - garden may be empty or partially loaded
+        } catch (Exception e) {
+            logger.error("Unexpected error initializing garden", e);
+            logger.error("Exiting program... Critical error in garden initialization");
+            System.exit(1); // exit the program if the garden initialization fails
         }
     }
     public Map<String, Object> getPlants(){
         Map<String, Object> map = new HashMap<>();
         map.put("plants", getPlantNames());
-        map.put("waterRequirements", getPlantWaterRequirements());
+        map.put("waterRequirement", getPlantWaterRequirements());
         map.put("parasites", getPlantParasites());
         return map;
     }
@@ -125,7 +129,7 @@ public class Garden {
         for (Plant p : getPlantsList()) {
             p.updateDaily();
             if (p.isDead()) {
-                logger.info("Plant {} has died (health was zero for 2 days)", p.getName());
+                logger.info("Plant {} has died (health was zero for more than {} days)", p.getName(), p.getMaxSurvivalDays());
             }
         }
     }

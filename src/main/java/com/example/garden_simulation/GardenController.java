@@ -151,8 +151,7 @@ public class GardenController extends Application {
         // Simulation clock
         simulationClock = new SimulationClock(
                 controlBarView.getRuntimeLabel(),
-                controlBarView.getDayLabel(),
-                logger
+                controlBarView.getDayLabel()
         );
         simulationClock.startRuntimeClock();
 
@@ -229,7 +228,7 @@ public class GardenController extends Application {
                     String parasiteName = pickRandomParasite( random);
                     if (parasiteName != null) {
                         logger.info("Day {}: parasite(\"{}\")", day, parasiteName);
-                        api.parasite(parasiteName);
+                        pestControlSystem.applyParasiteAttack(parasiteName);
                         Platform.runLater(this::refreshGrid);
                     } else {
                         logger.info("Day {}: no parasites configured; skipping parasite event", day);
