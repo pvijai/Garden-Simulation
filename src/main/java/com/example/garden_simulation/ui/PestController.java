@@ -5,9 +5,9 @@ import com.example.garden_simulation.Schedular;
 import com.example.garden_simulation.garden.pest_system.Pest;
 import com.example.garden_simulation.garden.pest_system.PestControlSystem;
 import com.example.garden_simulation.garden.pest_system.PestRegistry;
-import com.example.garden_simulation.garden.plants.Plant;
 import javafx.animation.FadeTransition;
 import javafx.animation.ParallelTransition;
+import javafx.animation.PauseTransition;
 import javafx.animation.ScaleTransition;
 import javafx.collections.FXCollections;
 import javafx.scene.control.ButtonType;
@@ -21,10 +21,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import javafx.geometry.Insets;
 import javafx.scene.paint.Color;
-
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 public class PestController {
     private static final Logger logger = LogManager.getLogger(PestController.class);
@@ -34,22 +31,8 @@ public class PestController {
         this.gardenController = gardenController;
         this.pestControlSystem = pestControlSystem;
     }
-    /// Helper method to capitalize words in parasite dialog box
-    private String capitalizeWords(String input) {
-        String[] words = input.toLowerCase().split("\\s+");
-        StringBuilder sb = new StringBuilder();
-        for (String w : words) {
-            if (!w.isEmpty()) {
-                sb.append(Character.toUpperCase(w.charAt(0))).append(w.substring(1)).append(" ");
-            }
-        }
-        return sb.toString().trim();
-    }
     public void showParasiteDialog() {
-        List<String> parasiteList =
-                PestRegistry.PEST_CONTROL_MAP.keySet().stream()
-                        .map(p -> capitalizeWords(p.toString()))
-                        .toList();
+        List<String> parasiteList = PestRegistry.PEST_CONTROL_MAP.keySet().stream().map(Pest::toString).toList();
         Dialog<String> dialog = new Dialog<>();
         dialog.setTitle("Parasites");
         dialog.setHeaderText("Select a Parasite to launch in the Garden");
@@ -88,18 +71,21 @@ public class PestController {
                     logger.info("{} plants affected by parasite {}", countPlantsAffected, selectedParasite);
                     // refresh grid to reflect changes
                     gardenController.refreshGrid();
+
+                    // After 1 tick or 10 seconds, play gas effect and clear parasite from model
+                    PauseTransition delay = new PauseTransition(Duration.millis(Math.min(Schedular.TICK_INTERVAL, 10000)));
+                    delay.setOnFinished(e -> {
+                        playGasEffect();
+                        pestControlSystem.clearParasite(selectedParasite);
+                        gardenController.refreshGrid();
+                    });
+                    delay.play();
                 }else {
                     logger.info("No plants affected by parasite {}", selectedParasite);
                     logger.info("-----------------------------------------------------------");
                 }
             }
         });
-    }
-
-    public void startPestTreatment() {
-        logger.info("Gardener controlls all the pests in the Garden");
-        pestControlSystem.clearAllActiveParasites();
-        gardenController.refreshGrid();
     }
     public void playGasEffect() {
         if (!(gardenController.getGridPane().getParent() instanceof Pane parent)) return;
@@ -111,7 +97,7 @@ public class PestController {
 
         int puffCount = 30;
         for (int i = 0; i < puffCount; i++) {
-            Circle puff = new Circle(50, Color.rgb(40, 40, 40, 0.8));
+            Circle puff = new Circle(50, Color.rgb(128,128,128,0.5));
             puff.setTranslateX(Math.random() * root.getWidth());
             puff.setTranslateY(Math.random() * root.getHeight());
             gasPane.getChildren().add(puff);

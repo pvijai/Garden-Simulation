@@ -49,17 +49,7 @@ public class PestControlSystem {
         logger.info("Yay!!Parasite has been killed" +" | " +parasite );
         logger.info("-----------------------------------------------------------");
     }
-    /// Gardener kills all the parasite from all the plants that are vulnerable in the garden
-    public void clearAllActiveParasites() {
-        Set<Pest> active = new HashSet<>();
-        for (Plant plant : garden.getPlantsList()) {
-            active.addAll(plant.getAttackedBy());
-        }
 
-        for (Pest pest : active) {
-            clearParasite(pest.toString());
-        }
-    }
     public void tickDay() {
         logger.info("Daily pest control check started...");
 
