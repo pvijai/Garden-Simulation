@@ -30,6 +30,8 @@ public abstract class Plant {
     final private int maxTemperature;
     private double heatIndex;
     private int consecutiveZeroHealthDays = 0;
+
+    private int maxSurvivalDays = 2;
     private final String iconPath;
     private double healthIndex;
     private final String notes;
@@ -178,7 +180,7 @@ public abstract class Plant {
     }
     /// Returns true if the plant is dead, which happens if it had spent 2 or more days with zero health
     public boolean isDead() {
-        return consecutiveZeroHealthDays >= 2;
+        return consecutiveZeroHealthDays >= maxSurvivalDays;
     }
     /// Returns the path where the plants icon image is saved
     public String getIconPath() {
@@ -195,5 +197,9 @@ public abstract class Plant {
 
     public void setSprinklerAmount(double sprinklerAmount) {
         this.sprinklerAmount = sprinklerAmount;
+    }
+
+    public void setMaxSurvivalDays(int maxSurvivalDays) {
+        this.maxSurvivalDays = maxSurvivalDays;
     }
 }

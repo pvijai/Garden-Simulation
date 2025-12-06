@@ -22,6 +22,7 @@ public abstract class Succulent extends Plant {
 
     public Succulent(int x, int y, String name, List<Pest> parasites, int waterRequirement, int minTemperature, int maxTemperature, String notes) {
         super(x, y, name, parasites, waterRequirement, minTemperature, maxTemperature, ICON_PATH, notes);
+        setMaxSurvivalDays(8);
     }
 
     public static boolean isValid(String name, int water, int minT, int maxT) {

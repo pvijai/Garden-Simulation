@@ -203,6 +203,9 @@ public class GardenController extends Application {
             int day = dayCounter.incrementAndGet();
             logger.info("=== Simulated Day {} begins ===", day);
 
+            // This is here to kill the pests the following day instead of immediately after the attack
+            // This will give a chance for the UI to show the pest tag on the attacked plants
+            pestControlSystem.tickDay();
 
 
             // one random API event per day, like the spec
@@ -210,6 +213,7 @@ public class GardenController extends Application {
             //int eventType = 1;
 
             switch (eventType) {
+
                 case 0 -> {
                     int rainAmount = 5 + random.nextInt(16); // 5–20
                     logger.info("Day {}: rain({})", day, rainAmount);
@@ -238,7 +242,6 @@ public class GardenController extends Application {
             // update plants' consecutiveZeroHealthDays and death
             garden.tickDay();
 
-            pestControlSystem.tickDay();
 
             // keep updating temperature daily regardless of the event
             Platform.runLater(() -> {
