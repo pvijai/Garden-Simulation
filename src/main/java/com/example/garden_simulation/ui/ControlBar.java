@@ -33,6 +33,7 @@ public class ControlBar {
         Button parasiteBtn = new Button("🪲  Pest Attack!");
         Button rainBtn = new Button("⚡ Start Raining");
         Button tempBtn = new Button("🌡️ Set Temperature");
+        Button bugControlBtn = new Button("🛑🪲 Pest Treatment");
         Button logToggleBtn = new Button("📜 Show Log");
         Button restartBtn = new Button("🔄 Restart");
         ToggleButton pauseBtn = new ToggleButton("⏸ Pause");
@@ -45,6 +46,10 @@ public class ControlBar {
         waterBtn.setOnAction(e -> {
             waterSystem.run();
             if (refreshUi != null) refreshUi.run();
+        });
+        bugControlBtn.setOnAction(e -> {
+            pestController.playGasEffect();
+            pestController.startPestTreatment();
         });
         tempBtn.setOnAction(e -> tempController.showTemperatureDialog());
 
@@ -79,7 +84,7 @@ public class ControlBar {
         clockBox.setPadding(new Insets(0, 10, 0, 30));
 
         root.getChildren().addAll(
-                waterBtn, rainBtn, parasiteBtn, tempBtn, logToggleBtn,
+                waterBtn, rainBtn, parasiteBtn, tempBtn, bugControlBtn,logToggleBtn,
                 spacer, restartBtn, pauseBtn, clockBox
         );
     }

@@ -129,7 +129,6 @@ public class GardenController extends Application {
                 rainController,
                 pestController,
                 tempController,
-                pestControlSystem,
                 this::refreshGrid,
                 this::setShowLog,
                 this::pauseSimulation,
