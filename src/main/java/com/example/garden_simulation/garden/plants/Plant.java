@@ -211,4 +211,7 @@ public abstract class Plant {
     public int getMaxSurvivalDays() {
         return maxSurvivalDays;
     }
+    public int getConsecutiveZeroHealthDays() {
+        return consecutiveZeroHealthDays;
+    }
 }

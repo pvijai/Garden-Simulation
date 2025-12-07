@@ -14,14 +14,19 @@ public class HealthMonitorController {
     }
 
     public void showInfo() {
-        logger.info("Showing health info for plant " + p.getName());
+        logger.info("Showing health info for plant {}", p.getName());
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
-        alert.setHeaderText(p.getName());
+        alert.setHeaderText("Health Info for " + p.getName());
+        final String attackedBy = p.attackedBy.isEmpty() ? "None" : p.attackedBy.toString();
         alert.setContentText(
                 "Moisture: " + p.getMoistureLevel() + "/" + p.getWaterRequirement() + "\n" +
                         "Vulnerabilities: " + p.getParasites() + "\n" +
-                        "AttackedBy: " + p.getAttackedBy() + "\n" +
-                        "Health Index: " + p.getHealthIndex()
+                        "AttackedBy: " + attackedBy + "\n" +
+                        "Heat Index: " + p.getHeatLevelIndex() + "\n"+
+                        "Health Index: " + p.getHealthIndex() +"\n"+
+                        "Days with zero health: "+ p.getConsecutiveZeroHealthDays() +"\n"+
+                        "Max survival days: "+ p.getMaxSurvivalDays() +"\n"+
+                        "Dead: " + p.isDead()
         );
         alert.show();
     }
