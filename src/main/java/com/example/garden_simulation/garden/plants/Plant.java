@@ -131,10 +131,13 @@ public abstract class Plant {
     public double getMoistureLevelIndex() {
         return Math.min(this.moistureLevel / this.waterRequirement, 1);
     }
-    /// Sets plant's internal heat index'
-    /// @param heatIndex Double value fron 0 to 1 to set
-    public void setHeatIndex(double heatIndex) {
-        this.heatIndex = heatIndex;
+    /// Reduces plant's internal heat index
+    public void decrementHeatIndex() {
+        this.heatIndex -= 1.0 / 3.0;
+    }
+    /// Resets plants' internal heat index to 1
+    public void refreshHeatIndex() {
+        this.heatIndex = 1;
     }
     /// Returns plant's internal heat index'
     public double getHeatLevelIndex() {

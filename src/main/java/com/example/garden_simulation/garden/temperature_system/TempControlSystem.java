@@ -2,11 +2,17 @@ package com.example.garden_simulation.garden.temperature_system;
 
 import com.example.garden_simulation.garden.Garden;
 import com.example.garden_simulation.garden.plants.Plant;
+import javafx.application.Platform;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+/**
+ *
+ */
 public class TempControlSystem {
     private static final Logger logger = LogManager.getLogger(TempControlSystem.class);
+
+    private static final int TEMP_TICK = 10;
 
     private final Garden garden;
 
@@ -18,6 +24,8 @@ public class TempControlSystem {
 
     private int currentTemp;
 
+    private Runnable onTickUi;
+
     public TempControlSystem(Garden garden) {
         this.garden = garden;
         this.heat = false;
@@ -26,23 +34,55 @@ public class TempControlSystem {
         this.currentTemp = 75;
     }
 
-    public int getCurrentTemp() {
-        return currentTemp;
-    }
-
-    public boolean isHeat() {
+    public boolean isHeating() {
         return heat;
     }
 
-    public boolean isCool() {
+    public boolean isCooling() {
         return cool;
     }
 
-    public int getTargetTemp() {
-        return targetTemp;
+    public int getTemperature() {
+        return currentTemp;
     }
+
     public void setTemperature(int temp) {
         this.currentTemp = temp;
+    }
+
+    public void setOnTickUi(Runnable onTickUi) {
+        this.onTickUi = onTickUi;
+    }
+
+    public void tickHour() {
+        if (heat) {
+            logger.info("Heating up the garden...");
+            currentTemp += TEMP_TICK;
+            logger.info("New temperature: {}, Target temperature: {}", currentTemp, targetTemp);
+            if (currentTemp >= targetTemp) {
+                logger.info("Target temperature reached. Heating Stopped.");
+                heat = false;
+                refreshAllPlants();
+            }
+        } else if (cool)  {
+            logger.info("Cooling down the garden...");
+            currentTemp -= TEMP_TICK;
+            logger.info("New temperature: {}, Target temperature: {}", currentTemp, targetTemp);
+            if (currentTemp <= targetTemp) {
+                logger.info("Target temperature reached. Cooling Stopped.");
+                cool = false;
+                refreshAllPlants();
+            }
+        }
+        if (onTickUi != null) {
+            Platform.runLater(onTickUi);
+        }
+    }
+
+    private void refreshAllPlants() {
+        for (Plant p : garden.getPlantsList()) {
+            p.refreshHeatIndex();
+        }
     }
 
     public void tickDay() {
@@ -57,19 +97,13 @@ public class TempControlSystem {
             maxTemp = Math.min(maxTemp, p.getMaxTemperature());
 
             if (currentTemp < p.getMinTemperature()) {
-                logger.info("Plant {} below minimum temperature ({}°F)",
-                        p.getName(), p.getMinTemperature());
-                p.setHeatIndex(Math.max(p.getHeatLevelIndex() - (1.0 / 3.0), 0.0));
+                p.decrementHeatIndex();
                 tooCold++;
             } else if (currentTemp > p.getMaxTemperature()) {
-                logger.info("Plant {} above maximum temperature ({}°F)",
-                        p.getName(), p.getMaxTemperature());
-                p.setHeatIndex(Math.max(p.getHeatLevelIndex() - (1.0 / 3.0), 0.0));
+                p.decrementHeatIndex();
                 tooHot++;
             } else {
-                logger.info("Plant {} within acceptable temperature range: ({}°F, {}°F)",
-                        p.getName(), p.getMinTemperature(), p.getMaxTemperature());
-                p.setHeatIndex(1);
+                p.refreshHeatIndex();
             }
         }
 
@@ -77,21 +111,25 @@ public class TempControlSystem {
         logger.info("{} plants were under their minimum temperature", tooCold);
         logger.info("{} plants were above their maximum temperature", tooHot);
 
-        if (tooCold > tooHot) {
+        if (tooCold > tooHot && heat == false) {
             heat = true;
             cool = false;
             targetTemp = minTemp;
-        } else if (tooHot > tooCold) {
+            logger.info("Heating started.");
+        } else if (tooHot > tooCold && cool == false) {
             cool = true;
             heat = false;
             targetTemp = maxTemp;
-        } else {
+            logger.info("Cooling started.");
+        } else if (!heat && !cool){
             heat = false;
             cool = false;
             logger.info("The garden does not need temperature control at this time.");
         }
-
-        logger.info("---------------------------------------------------------------------");
+        if (onTickUi != null) {
+            Platform.runLater(onTickUi);
+        }
+        logger.info("-----------------------------------------------------------");
     }
 
 }

@@ -111,7 +111,7 @@ public class GardenController extends Application {
 
         rainController = new RainController(this, rootPane, waterSystem);
         PestController pestController = new PestController(this, pestControlSystem);
-        tempController = new TempController(this, tempControlSystem, grid);
+        tempController = new TempController(tempControlSystem, grid);
 
         NewPlantDialog plantDialog = new NewPlantDialog(garden, logger, this::refreshGrid);
 
@@ -157,6 +157,7 @@ public class GardenController extends Application {
 
         // Wire UI refresh to run after each non-blocking tick
         waterSystem.setOnTickUi(this::refreshGrid);
+        tempControlSystem.setOnTickUi(this::refreshGrid);
 
         // count “days” based on water consumption ticks
         waterSystem.setOnConsumptionTick(simulationClock::onConsumptionTick);
@@ -192,6 +193,8 @@ public class GardenController extends Application {
         // hourly: water consumption tick
         schedular.setOnHourTick(() -> {
             waterSystem.tickHour();
+            tempControlSystem.tickHour();
+            tempController.refreshTemperature();
         });
 
         AtomicInteger dayCounter = new AtomicInteger(0);
@@ -208,8 +211,8 @@ public class GardenController extends Application {
 
 
             // one random API event per day, like the spec
-            int eventType = random.nextInt(3); // 0 rain, 1 temp, 2 parasite
-            //int eventType = 1;
+            //int eventType = random.nextInt(3); // 0 rain, 1 temp, 2 parasite
+            int eventType = 1;
 
             switch (eventType) {
 
@@ -221,8 +224,9 @@ public class GardenController extends Application {
                 case 1 -> {
                     int temp = 40 + random.nextInt(81); // 40–120
                     logger.info("Day {}: temperature({})", day, temp);
-                   // Platform.runLater(() -> tempController.setTemperature(temp));
-                    tempControlSystem.setTemperature(temp);
+                    //Platform.runLater(() -> tempController.setTemperature(temp));
+                    //tempControlSystem.setTemperature(temp);
+                    tempController.setTemperature(temp);
                 }
                 case 2 -> {
                     String parasiteName = pickRandomParasite( random);
@@ -244,7 +248,7 @@ public class GardenController extends Application {
 
             // keep updating temperature daily regardless of the event
             Platform.runLater(() -> {
-                tempController.refreshFromModel();
+                tempController.refreshTemperature();
                 refreshGrid();
             });
 
@@ -270,9 +274,6 @@ public class GardenController extends Application {
         // Ensure background tasks are shut down when the app exits
         if (schedular != null) {
             schedular.stop();
-        }
-        if (tempController != null) {
-            tempController.stop();
         }
         if (simulationClock != null) {
             simulationClock.stop();
