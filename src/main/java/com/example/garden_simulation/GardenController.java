@@ -211,8 +211,8 @@ public class GardenController extends Application {
 
 
             // one random API event per day, like the spec
-            //int eventType = random.nextInt(3); // 0 rain, 1 temp, 2 parasite
-            int eventType = 1;
+            int eventType = random.nextInt(3); // 0 rain, 1 temp, 2 parasite
+            //int eventType = 1;
 
             switch (eventType) {
 
