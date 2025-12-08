@@ -157,7 +157,6 @@ public class GardenController extends Application {
 
         // Wire UI refresh to run after each non-blocking tick
         waterSystem.setOnTickUi(this::refreshGrid);
-        tempControlSystem.setOnTickUi(this::refreshGrid);
 
         // count “days” based on water consumption ticks
         waterSystem.setOnConsumptionTick(simulationClock::onConsumptionTick);

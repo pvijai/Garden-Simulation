@@ -7,7 +7,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 /**
- *
+ * Handles plant effects related to temperature and changing the temperature of the garden.
  */
 public class TempControlSystem {
     private static final Logger logger = LogManager.getLogger(TempControlSystem.class);
@@ -50,10 +50,6 @@ public class TempControlSystem {
         this.currentTemp = temp;
     }
 
-    public void setOnTickUi(Runnable onTickUi) {
-        this.onTickUi = onTickUi;
-    }
-
     public void tickHour() {
         if (heat) {
             logger.info("Heating up the garden...");
@@ -73,9 +69,6 @@ public class TempControlSystem {
                 cool = false;
                 refreshAllPlants();
             }
-        }
-        if (onTickUi != null) {
-            Platform.runLater(onTickUi);
         }
     }
 
@@ -111,23 +104,18 @@ public class TempControlSystem {
         logger.info("{} plants were under their minimum temperature", tooCold);
         logger.info("{} plants were above their maximum temperature", tooHot);
 
-        if (tooCold > tooHot && heat == false) {
+        if (tooCold > tooHot && !heat) {
             heat = true;
             cool = false;
             targetTemp = minTemp;
             logger.info("Heating started.");
-        } else if (tooHot > tooCold && cool == false) {
+        } else if (tooHot > tooCold && !cool) {
             cool = true;
             heat = false;
             targetTemp = maxTemp;
             logger.info("Cooling started.");
         } else if (!heat && !cool){
-            heat = false;
-            cool = false;
             logger.info("The garden does not need temperature control at this time.");
-        }
-        if (onTickUi != null) {
-            Platform.runLater(onTickUi);
         }
         logger.info("-----------------------------------------------------------");
     }
