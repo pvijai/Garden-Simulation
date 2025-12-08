@@ -155,11 +155,6 @@ public class GardenController extends Application {
         );
         simulationClock.startRuntimeClock();
 
-        // Wire UI refresh to run after each non-blocking tick
-        waterSystem.setOnTickUi(this::refreshGrid);
-
-        // count “days” based on water consumption ticks
-        waterSystem.setOnConsumptionTick(simulationClock::onConsumptionTick);
 
         // Start the background tick
         startCentralScheduler(garden);
@@ -193,7 +188,11 @@ public class GardenController extends Application {
         schedular.setOnHourTick(() -> {
             waterSystem.tickHour();
             tempControlSystem.tickHour();
-            tempController.refreshTemperature();
+            Platform.runLater(() -> {
+                simulationClock.onConsumptionTick();
+                tempController.refreshTemperature();
+                refreshGrid();
+            });
         });
 
         AtomicInteger dayCounter = new AtomicInteger(0);

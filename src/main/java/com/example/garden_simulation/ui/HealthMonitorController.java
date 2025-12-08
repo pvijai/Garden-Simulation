@@ -18,6 +18,7 @@ public class HealthMonitorController {
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
         alert.setHeaderText("Health Info for " + p.getName());
         final String attackedBy = p.attackedBy.isEmpty() ? "None" : p.attackedBy.toString();
+        final String notes = p.getNotes().isEmpty() ? "" : "Notes: " + p.getNotes();
         alert.setContentText(
                 "Moisture: " + p.getMoistureLevel() + "/" + p.getWaterRequirement() + "\n" +
                         "Vulnerabilities: " + p.getParasites() + "\n" +
@@ -26,7 +27,8 @@ public class HealthMonitorController {
                         "Health Index: " + p.getHealthIndex() +"\n"+
                         "Days with zero health: "+ p.getConsecutiveZeroHealthDays() +"\n"+
                         "Max survival days: "+ p.getMaxSurvivalDays() +"\n"+
-                        "Dead: " + p.isDead()
+                        "Dead: " + p.isDead() +"\n\n"+
+                        notes
         );
         alert.show();
     }

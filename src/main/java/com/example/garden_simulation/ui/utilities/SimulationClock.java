@@ -16,13 +16,14 @@ public class SimulationClock {
     private final Label dayLabel;
     private Instant simStart;
     private final AtomicInteger consumptionTicks = new AtomicInteger(0);
-    private final AtomicInteger simulatedDays = new AtomicInteger(0);
+    private final AtomicInteger simulatedDays = new AtomicInteger(1); // one indexed instead of zero
 
     private Timeline runtimeTimeline;
 
     public SimulationClock(Label runtimeLabel, Label dayLabel) {
         this.runtimeLabel = runtimeLabel;
         this.dayLabel = dayLabel;
+        this.dayLabel.setText("Day: 1");
     }
 
     public void startRuntimeClock() {
@@ -55,7 +56,7 @@ public class SimulationClock {
         // no need to calculate the clock from simulated clock
         if (ticks % 6 == 0) {
             int day = simulatedDays.incrementAndGet();
-            dayLabel.setText("Day: " + day+1); // one indexed instead of zero
+            dayLabel.setText("Day: " + day);
         }
     }
 

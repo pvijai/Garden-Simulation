@@ -2,7 +2,6 @@ package com.example.garden_simulation.garden.temperature_system;
 
 import com.example.garden_simulation.garden.Garden;
 import com.example.garden_simulation.garden.plants.Plant;
-import javafx.application.Platform;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -24,7 +23,6 @@ public class TempControlSystem {
 
     private int currentTemp;
 
-    private Runnable onTickUi;
 
     public TempControlSystem(Garden garden) {
         this.garden = garden;

@@ -4,7 +4,6 @@ import com.example.garden_simulation.garden.Garden;
 import com.example.garden_simulation.garden.plants.Plant;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import javafx.application.Platform;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -59,10 +58,10 @@ public class WaterSystem {
       //  logger.info("---------------------------------------------------------------------");
 
         if (onConsumptionTick != null) {
-            Platform.runLater(onConsumptionTick);
+            onConsumptionTick.run();
         }
         if (onTickUi != null) {
-            Platform.runLater(onTickUi);
+            onTickUi.run();
         }
     }
     public void tickDay() {
@@ -97,7 +96,7 @@ public class WaterSystem {
         }
         logger.info("---------------------------------------------------------------------");
         if (onTickUi != null) {
-            Platform.runLater(onTickUi);
+            onTickUi.run();
         }
     }
 
