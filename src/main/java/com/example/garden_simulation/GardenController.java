@@ -223,8 +223,7 @@ public class GardenController extends Application {
                     int temp = 40 + random.nextInt(81); // 40–120
                     logger.info("Day {}: temperature({})", day, temp);
                     //Platform.runLater(() -> tempController.setTemperature(temp));
-                    //tempControlSystem.setTemperature(temp);
-                    tempController.setTemperature(temp);
+                    tempControlSystem.setTemperature(temp);
                 }
                 case 2 -> {
                     String parasiteName = pickRandomParasite( random);

@@ -34,6 +34,7 @@ public class TempController {
         // Update the model temperature immediately
         currentTemp = temp;
         tempControlSystem.setTemperature(temp);
+        tempControlSystem.tickDay();
 
         // Show the temperature in the UI background
         showTemperatureEffect();

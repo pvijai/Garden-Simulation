@@ -54,7 +54,7 @@ public class TempControlSystem {
     public void tickHour() {
         if (heat) {
             logger.info("Heating up the garden...");
-            currentTemp += TEMP_TICK;
+            currentTemp += Math.min(TEMP_TICK, targetTemp - currentTemp);
             logger.info("New temperature: {}, Target temperature: {}", currentTemp, targetTemp);
             if (currentTemp >= targetTemp) {
                 logger.info("Target temperature reached. Heating Stopped.");
@@ -63,7 +63,7 @@ public class TempControlSystem {
             }
         } else if (cool)  {
             logger.info("Cooling down the garden...");
-            currentTemp -= TEMP_TICK;
+            currentTemp -= Math.min(TEMP_TICK, currentTemp - targetTemp);
             logger.info("New temperature: {}, Target temperature: {}", currentTemp, targetTemp);
             if (currentTemp <= targetTemp) {
                 logger.info("Target temperature reached. Cooling Stopped.");
