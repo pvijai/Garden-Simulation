@@ -5,9 +5,7 @@ import com.example.garden_simulation.garden.plants.Plant;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-/**
- * Handles plant effects related to temperature and changing the temperature of the garden.
- */
+/// Handles plant effects related to temperature and changing the temperature of the garden.
 public class TempControlSystem {
     private static final Logger logger = LogManager.getLogger(TempControlSystem.class);
 
@@ -23,7 +21,6 @@ public class TempControlSystem {
 
     private int currentTemp;
 
-
     public TempControlSystem(Garden garden) {
         this.garden = garden;
         this.heat = false;
@@ -32,22 +29,28 @@ public class TempControlSystem {
         this.currentTemp = 75;
     }
 
+    /// Gets if heating is currently happening
     public boolean isHeating() {
         return heat;
     }
 
+    /// Gets if cooling is currently happening
     public boolean isCooling() {
         return cool;
     }
 
+    /// Gets the current temperature of the garden
     public int getTemperature() {
         return currentTemp;
     }
 
+    /// Sets the temperature of the garden
     public void setTemperature(int temp) {
         this.currentTemp = temp;
     }
 
+    /// Heats or cools the garden based on internal fields
+    /// Stops heating or cooling if target temperature is reached
     public void tickHour() {
         if (heat) {
             logger.info("Heating up the garden...");
@@ -70,12 +73,15 @@ public class TempControlSystem {
         }
     }
 
+    /// Resets all plant's heat indices to 1
     private void refreshAllPlants() {
         for (Plant p : garden.getPlantsList()) {
             p.refreshHeatIndex();
         }
     }
 
+    /// Starts heating or cooling the garden based on the current temperature
+    /// Called at the start of each day and when the temperature of the garden is changed
     public void tickDay() {
         int tooCold = 0;
         int tooHot = 0;

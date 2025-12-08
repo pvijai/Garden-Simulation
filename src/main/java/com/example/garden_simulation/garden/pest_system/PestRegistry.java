@@ -4,6 +4,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
+/// Maps all pests to their possible pest killers
 public final class PestRegistry {
     /// Immutable map of pests and what kills them
     public static final Map<Pest, List<PestKiller>> PEST_CONTROL_MAP;

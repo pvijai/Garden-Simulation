@@ -74,6 +74,7 @@ public class GertenSimulationAPI {
             // Continue operating even if rain fails
         }
     }
+
     /// Invokes a temperature change to the garden
     /// updates each plants heat index based on the new temperature and decides whether cooling or heating is required
     /// @param temp The temperature value in Fahrenheit to affect the garden
@@ -88,6 +89,7 @@ public class GertenSimulationAPI {
             // Continue operating even if temperature change fails
         }
     }
+
     /// Invokes a parasite attack on the garden's plants
     /// @param parasite The name of the attacking parasite
     public void parasite(String parasite) {
@@ -99,6 +101,7 @@ public class GertenSimulationAPI {
             // Continue operating even if parasite attack fails
         }
     }
+
     /// Dumps the current state of the garden to the console
     /// logs each plant's info including its name, healthIndex, moisture level, attacked Parasites and whether it's alive or dead
     public void getState() {

@@ -20,6 +20,7 @@ public class PestControlSystem {
     public PestControlSystem(Garden garden) {
         this.garden = garden;
     }
+
     /// Applies a parasite attack on all the plants that are vulnerable to the given parasite
     /// @param parasite The name of the parasite that's currently attacking the garden
     public int applyParasiteAttack(String parasite) {
@@ -49,6 +50,7 @@ public class PestControlSystem {
         logger.info("Yay!!Parasite has been killed" +" | " +parasite );
         logger.info("-----------------------------------------------------------");
     }
+
     /// Gardener kills all the parasite from all the plants that are vulnerable in the garden
     public void clearAllActiveParasites() {
         Set<Pest> active = new HashSet<>();
@@ -60,6 +62,9 @@ public class PestControlSystem {
             clearParasite(pest.toString());
         }
     }
+
+    /// Called at the start of each day
+    /// Kills active pests in the garden
     public void tickDay() {
         logger.info("Daily pest control check started...");
 
@@ -84,6 +89,9 @@ public class PestControlSystem {
         logger.info("Daily pest control finished.");
         logger.info("-----------------------------------------------------------");
     }
+
+    /// Releases a pest killer for a given pest
+    /// Clears the pest off each affected plant
     public void releasePestKiller(Pest pest) {
         var killers = PestRegistry.PEST_CONTROL_MAP
                 .getOrDefault(pest, Collections.emptyList());

@@ -1,5 +1,7 @@
 package com.example.garden_simulation.garden.pest_system;
 
+/// Contains all pest killers that can be released to counteract pests
+/// Used by {@link PestControlSystem}
 public enum PestKiller {
     BT,
     BT_KURSTAKI,

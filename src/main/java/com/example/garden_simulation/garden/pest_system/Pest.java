@@ -1,5 +1,6 @@
 package com.example.garden_simulation.garden.pest_system;
 
+/// Contains all pests possible to be released and mitigated in the garden.
 public enum Pest {
     AGAVE_SNOUT_WEEVIL,
     ANTHRACNOSE_FUNGUS,
@@ -64,6 +65,7 @@ public enum Pest {
     FIRE_BLIGHT,
     DOGWOOD_BORER,
     ANTHRACNOSE;
+
     /// Looks up Pest from name. Replaces spaces or hyphens with underscore and capitalizes name
     public static Pest getPestFromName(String name) {
         if (name == null || name.isBlank()) return null;
@@ -82,6 +84,7 @@ public enum Pest {
         }
         return null; // Nothing matched
     }
+    
     @Override
     public String toString() {
         return name().toLowerCase().replace('_', ' ');

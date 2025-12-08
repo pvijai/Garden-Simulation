@@ -10,6 +10,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.BiFunction;
 
+/// Handles plant creation from plant names and
+/// keeps a registry of all plants already created
 public final class PlantFactory {
 
     private static final Logger logger = LogManager.getLogger(PlantFactory.class);
@@ -25,20 +27,26 @@ public final class PlantFactory {
     private PlantFactory() {
         // utility class, no instances
     }
+
+    /// Registers a plant to the internal registry map
     public static void register(String type, String subtypeName, BiFunction<Integer, Integer, Plant> creator) {
         plantRegistry
                 .computeIfAbsent(type, t -> new HashMap<>())
                 .put(subtypeName, creator);
 
     }
+
+    /// Gets all plants currently in the registry
     public static Set<String> getPlantTypes() {
         return plantRegistry.keySet();
     }
 
+    /// Gets all subtypes of a plant type (bush, tree, flower, etc.)
     public static Set<String> getSubtypes(String type) {
         Map<String, BiFunction<Integer, Integer, Plant>> m = plantRegistry.get(type);
         return (m == null) ? Collections.emptySet() : m.keySet();
     }
+
     /// creates the plant from the data saved in the registry
     public static Plant create(String type, String subtypeName, int x, int y) { //used in add plant dialog
         Map<String, BiFunction<Integer, Integer, Plant>> m = plantRegistry.get(type);
@@ -47,6 +55,7 @@ public final class PlantFactory {
         if (creator == null) return null;
         return creator.apply(x, y);
     }
+
     /// creates the plant by going through all the packages' names and searching for the specific class name
     public static Plant create(String plantName, int x, int y) {
         // "Aloe Vera" -> "AloeVera"
