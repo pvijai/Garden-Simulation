@@ -11,7 +11,7 @@ public class Azalea extends Bush{
     private static final int WATER_REQUIREMENT = 18;
     private static final int MIN_TEMPERATURE = 45;
     private static final int MAX_TEMPERATURE = 75;
-    private static final List<Pest> PARASITES = List.of(Pest.AZALEA_LACE_BUGS, Pest.MITES, Pest.ROOT_ROT, Pest.LEAF_MINERS, Pest.POWDERY_MILDEW);
+    private static final List<Pest> PARASITES = List.of(Pest.AZALEA_LACE_BUGS, Pest.SPIDER_MITES, Pest.ROOT_ROT, Pest.LEAF_MINERS, Pest.POWDERY_MILDEW);
     private static final String NOTES = "Prefers acidic soil";
 
     private Azalea(int x, int y) {

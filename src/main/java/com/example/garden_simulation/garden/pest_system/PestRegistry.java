@@ -13,10 +13,10 @@ public final class PestRegistry {
         EnumMap<Pest, List<PestKiller>> map = new EnumMap<>(Pest.class);
 
         map.put(Pest.AGAVE_SNOUT_WEEVIL,
-                List.of(PestKiller.PARASITIC_WASPS, PestKiller.NEMATODES));
+                List.of(PestKiller.NEMATODES, PestKiller.SYSTEMATIC_INSECTICIDES));
 
         map.put(Pest.APHIDS,
-                List.of(PestKiller.LADYBUGS, PestKiller.NEEM_OIL));
+                List.of(PestKiller.LADYBUGS, PestKiller.LACEWINGS, PestKiller.INSECTICIDAL_SOAP, PestKiller.NEEM_OIL));
 
         map.put(Pest.ANTHRACNOSE_FUNGUS,
                 List.of(PestKiller.FUNGICIDE, PestKiller.CHLOROTHALONIL));
@@ -25,25 +25,25 @@ public final class PestRegistry {
                 List.of(PestKiller.BT_KURSTAKI, PestKiller.SPINOSAD));
 
         map.put(Pest.AZALEA_LACE_BUGS,
-                List.of(PestKiller.LADYBUGS, PestKiller.INSECTICIDAL_SOAP));
+                List.of(PestKiller.INSECTICIDAL_SOAP, PestKiller.NEEM_OIL));
 
         map.put(Pest.BAGWORMS,
-                List.of(PestKiller.SPINOSAD, PestKiller.GROUND_BEETLES));
+                List.of(PestKiller.PARASITIC_WASPS, PestKiller.BT_KURSTAKI, PestKiller.SPINOSAD));
 
         map.put(Pest.BILLBUGS,
                 List.of(PestKiller.NEMATODES, PestKiller.MILKY_SPORE));
 
         map.put(Pest.BLACK_SPOT_FUNGUS,
-                List.of(PestKiller.SULFUR_FUNGICIDE, PestKiller.CHLOROTHALONIL));
+                List.of(PestKiller.SULFUR_FUNGICIDE, PestKiller.NEEM_OIL));
 
         map.put(Pest.BORERS,
-                List.of(PestKiller.PARASITIC_WASPS, PestKiller.SYSTEMATIC_INSECTICIDES));
+                List.of(PestKiller.SYSTEMATIC_INSECTICIDES));
 
         map.put(Pest.BOXWOOD_LEAFMINER,
-                List.of(PestKiller.LADYBUGS, PestKiller.PARASITIC_WASPS));
+                List.of(PestKiller.PARASITIC_WASPS, PestKiller.SPINOSAD));
 
         map.put(Pest.BOXWOOD_PSYLLID,
-                List.of(PestKiller.INSECTICIDAL_SOAP, PestKiller.LADYBUGS));
+                List.of(PestKiller.LADYBUGS, PestKiller.NEEM_OIL));
 
         map.put(Pest.BROWN_PATCH_FUNGUS,
                 List.of(PestKiller.PROPICONAZOLE, PestKiller.FUNGICIDE));
@@ -52,10 +52,10 @@ public final class PestRegistry {
                 List.of(PestKiller.SULFUR_FUNGICIDE));
 
         map.put(Pest.CHINCH_BUGS,
-                List.of(PestKiller.INSECTICIDAL_SOAP, PestKiller.SPINOSAD));
+                List.of(PestKiller.NEMATODES));
 
         map.put(Pest.CUTWORMS,
-                List.of(PestKiller.BT, PestKiller.NEMATODES));
+                List.of(PestKiller.NEMATODES, PestKiller.GROUND_BEETLES, PestKiller.BT));
 
         map.put(Pest.DOLLAR_SPOT_FUNGUS,
                 List.of(PestKiller.SULFUR_FUNGICIDE, PestKiller.FUNGICIDE));
@@ -69,29 +69,32 @@ public final class PestRegistry {
         map.put(Pest.GALL_WASPS,
                 List.of(PestKiller.PARASITIC_WASPS));
 
+        map.put(Pest.GRAY_MOLD,
+                List.of(PestKiller.TRICHODERMA, PestKiller.FUNGICIDE));
+
         map.put(Pest.GRUBS,
                 List.of(PestKiller.MILKY_SPORE, PestKiller.NEMATODES));
 
         map.put(Pest.GYPSY_MOTHS,
-                List.of(PestKiller.BT_KURSTAKI, PestKiller.PARASITIC_WASPS));
+                List.of(PestKiller.BT_KURSTAKI, PestKiller.SPINOSAD));
 
         map.put(Pest.JAPANESE_BEETLES,
                 List.of(PestKiller.MILKY_SPORE, PestKiller.NEMATODES));
 
         map.put(Pest.JUNIPER_WEBWORM,
-                List.of(PestKiller.PARASITIC_WASPS));
+                List.of(PestKiller.BT_KURSTAKI, PestKiller.PARASITIC_WASPS));
 
         map.put(Pest.LEAF_HOPPERS,
-                List.of(PestKiller.NEEM_OIL, PestKiller.INSECTICIDAL_SOAP));
+                List.of(PestKiller.LADYBUGS, PestKiller.NEEM_OIL));
 
         map.put(Pest.LEAF_MINERS,
-                List.of(PestKiller.PARASITIC_WASPS, PestKiller.NEEM_OIL));
+                List.of(PestKiller.PARASITIC_WASPS, PestKiller.SPINOSAD));
 
         map.put(Pest.MEALYBUGS,
                 List.of(PestKiller.INSECTICIDAL_SOAP, PestKiller.LADYBUGS));
 
         map.put(Pest.MITES,
-                List.of(PestKiller.PREDATORY_MITES));
+                List.of(PestKiller.PREDATORY_MITES, PestKiller.INSECTICIDAL_SOAP));
 
         map.put(Pest.NEEDLE_CAST_FUNGUS,
                 List.of(PestKiller.PROPICONAZOLE, PestKiller.FUNGICIDE));
@@ -100,7 +103,7 @@ public final class PestRegistry {
                 List.of(PestKiller.SYSTEMATIC_INSECTICIDES));
 
         map.put(Pest.PINE_BARK_BEETLE,
-                List.of(PestKiller.PARASITIC_WASPS));
+                List.of(PestKiller.NEMATODES, PestKiller.PARASITIC_WASPS));
 
         map.put(Pest.POWDERY_MILDEW,
                 List.of(PestKiller.SULFUR_FUNGICIDE, PestKiller.NEEM_OIL));
@@ -109,10 +112,10 @@ public final class PestRegistry {
                 List.of(PestKiller.TRICHODERMA, PestKiller.FUNGICIDE));
 
         map.put(Pest.RUST_FUNGUS,
-                List.of(PestKiller.PROPICONAZOLE, PestKiller.FUNGICIDE));
+                List.of(PestKiller.CHLOROTHALONIL, PestKiller.FUNGICIDE));
 
         map.put(Pest.SCALE_INSECTS,
-                List.of(PestKiller.NEEM_OIL, PestKiller.LADYBUGS));
+                List.of(PestKiller.PARASITIC_WASPS, PestKiller.NEEM_OIL));
 
         map.put(Pest.SLUGS,
                 List.of(PestKiller.GROUND_BEETLES));
@@ -121,7 +124,7 @@ public final class PestRegistry {
                 List.of(PestKiller.SPINOSAD));
 
         map.put(Pest.SPITTLEBUGS,
-                List.of(PestKiller.INSECTICIDAL_SOAP));
+                List.of(PestKiller.LACEWINGS, PestKiller.INSECTICIDAL_SOAP));
 
         map.put(Pest.SUNFLOWER_BEETLE,
                 List.of(PestKiller.NEMATODES, PestKiller.GROUND_BEETLES));
@@ -136,7 +139,7 @@ public final class PestRegistry {
                 List.of(PestKiller.FUNGICIDE, PestKiller.CHLOROTHALONIL));
 
         map.put(Pest.WHITEFLIES,
-                List.of(PestKiller.LACEWINGS, PestKiller.INSECTICIDAL_SOAP));
+                List.of(PestKiller.NEEM_OIL));
 
         map.put(Pest.LACE_BUGS,
                 List.of(PestKiller.INSECTICIDAL_SOAP, PestKiller.NEEM_OIL));
@@ -145,7 +148,7 @@ public final class PestRegistry {
                 List.of(PestKiller.NEMATODES, PestKiller.PARASITIC_WASPS));
 
         map.put(Pest.SPIDER_MITES,
-                List.of(PestKiller.PREDATORY_MITES, PestKiller.INSECTICIDAL_SOAP));
+                List.of(PestKiller.PREDATORY_MITES, PestKiller.INSECTICIDAL_SOAP, PestKiller.NEEM_OIL));
 
         map.put(Pest.LILY_BEETLES,
                 List.of(PestKiller.INSECTICIDAL_SOAP, PestKiller.SPINOSAD));
