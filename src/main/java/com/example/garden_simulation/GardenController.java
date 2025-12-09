@@ -264,7 +264,7 @@ public class GardenController extends Application {
             if(day == 24){
                 api.getState();
             }
-        },15_000L);
+        },8_000L);
     });
         schedular.start();
     }
