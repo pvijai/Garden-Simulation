@@ -2,7 +2,6 @@ package com.example.garden_simulation.garden.pest_system;
 
 import com.example.garden_simulation.garden.Garden;
 import com.example.garden_simulation.garden.plants.Plant;
-import com.example.garden_simulation.ui.PestController;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -14,6 +13,13 @@ import java.util.Set;
 /// Handles Parasites attack and disposal logic in the garden
 public class PestControlSystem {
     private static final Logger logger = LogManager.getLogger(PestControlSystem.class);
+
+
+    private  boolean pauseClearing = false;
+
+    public void setPauseClearing(boolean pauseClearing) {
+        this.pauseClearing = pauseClearing;
+    }
 
     private final Garden garden;
     /// Constructor that takes a reference to the garden
@@ -80,6 +86,9 @@ public class PestControlSystem {
         }
         else{
             logger.info("Daily pest control: found active pests: {}", activePests);
+            if(!pauseClearing){
+                clearAllActiveParasites();
+            }
             return true;
         }
     }

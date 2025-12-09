@@ -1,6 +1,5 @@
 package com.example.garden_simulation;
 
-import com.example.garden_simulation.api.GertenSimulationAPI;
 import com.example.garden_simulation.garden.Garden;
 import com.example.garden_simulation.garden.pest_system.Pest;
 import com.example.garden_simulation.garden.pest_system.PestControlSystem;
@@ -15,7 +14,6 @@ import com.example.garden_simulation.ui.utilities.NewPlantDialog;
 import com.example.garden_simulation.ui.utilities.SimulationClock;
 
 import com.example.garden_simulation.ui.utilities.UiLog;
-import javafx.animation.PauseTransition;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
@@ -54,7 +52,7 @@ public class GardenController extends Application {
     private PestController pestController;
     private GardenGrid gridView;
     private SimulationClock simulationClock;
-    private GertenSimulationAPI api;
+    private Garden garden;
 
     private Schedular schedular;
     private TextArea logArea;
@@ -104,7 +102,7 @@ public class GardenController extends Application {
     public void initializeGarden() throws IOException {
         logger.info("-- Starting Garden Simulation ---");
 
-        Garden garden = new Garden(8, 8);
+        garden = new Garden(8, 8);
         waterSystem = new WaterSystem(garden);
         pestControlSystem = new PestControlSystem(garden);
         tempControlSystem = new TempControlSystem(garden);
@@ -140,14 +138,10 @@ public class GardenController extends Application {
 
         rootPane.setTop(controlBarView.getNode());
 
-        api = new GertenSimulationAPI(
-                garden,
-                waterSystem,
-                pestControlSystem,
-                tempControlSystem
-        );
-        api.initializeGarden();
-       // buildParasiteList(api.getPlants());
+        // Initialize garden from CSV and run first watering pass
+        garden.initGarden();
+        waterSystem.run();
+
         refreshGrid();
 
         // Simulation clock
@@ -184,7 +178,7 @@ public class GardenController extends Application {
 
     private void startCentralScheduler(Garden garden) {
 
-        schedular = new Schedular();
+        schedular = Schedular.getInstance();
 
         // hourly: water consumption tick
         schedular.setOnHourTick(() -> {
@@ -207,6 +201,7 @@ public class GardenController extends Application {
 
             // This is here to kill the pests the following day instead of immediately after the attack
             // This will give a chance for the UI to show the pest tag on the attacked plants
+            pestControlSystem.setPauseClearing(true);
             boolean pestPresent=pestControlSystem.tickDay();
 
             if(pestPresent){
@@ -217,11 +212,10 @@ public class GardenController extends Application {
                 logger.info("-----------------------------------------------------------");
                 });
             }
-            // schedule random daily event after 15 seconds
-            schedular.scheduleDelayed(() -> {
+            // schedule random daily event
             // one random API event per day, like the spec
             int eventType = random.nextInt(3); // 0 rain, 1 temp, 2 parasite
-            //int eventType = 1;
+            //int eventType = 2;
 
             switch (eventType) {
 
@@ -262,10 +256,10 @@ public class GardenController extends Application {
 
             logger.info("=== Simulated Day {} end ===", day);
             if(day == 24){
-                api.getState();
+                garden.getState();
             }
-        },8_000L);
-    });
+        });
+
         schedular.start();
     }
 
@@ -287,7 +281,7 @@ public class GardenController extends Application {
             simulationClock.stop();
         }
     }
-    public void pauseSimulation() {
+    private void pauseSimulation() {
         if (paused) return;
         paused = true;
         logger.info("Simulation paused");
@@ -295,7 +289,7 @@ public class GardenController extends Application {
         if (simulationClock != null) simulationClock.pause();
     }
 
-    public void resumeSimulation() {
+    private void resumeSimulation() {
         if (!paused) return;
         paused = false;
         logger.info("Simulation resumed");

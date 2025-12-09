@@ -148,4 +148,32 @@ public class Garden {
             }
         }
     }
+
+
+     /// Logs the current state of all plants in the garden.
+     /// This method dumps detailed information about each plant including health, moisture, parasites, and death status.
+    public void getState() {
+        logger.info("=== Garden State Snapshot ===");
+        try {
+            for (Plant p : getPlantsList()) {
+                try {
+                    logger.info("Plant: {} | health={} | moisture={}/{} | attackedBy={} | dead={}",
+                            p.getName(),
+                            p.getHealthIndex(),
+                            p.getMoistureLevel(),
+                            p.getWaterRequirement(),
+                            p.getAttackedBy(),
+                            p.isDead()
+                    );
+                } catch (Exception e) {
+                    logger.error("Error logging state for plant: {}", p != null ? p.getName() : "null", e);
+                    // Continue with next plant
+                }
+            }
+            logger.info("=== End Garden State Snapshot ===");
+        } catch (Exception e) {
+            logger.error("Error getting garden state", e);
+            // Continue operating even if getState fails
+        }
+    }
 }

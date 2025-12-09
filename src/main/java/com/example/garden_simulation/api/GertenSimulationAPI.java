@@ -1,14 +1,16 @@
 package com.example.garden_simulation.api;
 
+import com.example.garden_simulation.Schedular;
 import com.example.garden_simulation.garden.Garden;
-
 import com.example.garden_simulation.garden.pest_system.PestControlSystem;
 import com.example.garden_simulation.garden.plants.Plant;
 import com.example.garden_simulation.garden.temperature_system.TempControlSystem;
 import com.example.garden_simulation.garden.watering_system.WaterSystem;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+
 import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
 
 
 /// High level wrapper class for the garden simulation
@@ -23,6 +25,10 @@ public class GertenSimulationAPI {
     private final WaterSystem waterSystem;
     private final PestControlSystem pestControlSystem;
     private final TempControlSystem tempControlSystem;
+    private Schedular scheduler;
+    private final AtomicInteger dayCounter = new AtomicInteger(0);
+    private final Object dayLock = new Object();
+    private volatile int currentDay = 0;
 
     /// Default constructor that creates an 8x8 garden grid and initializes all the systems
     /// useful for running a shell script simulation
@@ -33,23 +39,21 @@ public class GertenSimulationAPI {
         this.tempControlSystem = new TempControlSystem(garden);
     }
 
-    /// construct an API wrapper around an existing garden and its systems
-    /// To get snapshot in UI simulation if needed
-    public GertenSimulationAPI(Garden garden, WaterSystem waterSystem, PestControlSystem pestControlSystem, TempControlSystem tempControlSystem) {
-        this.garden = garden;
-        this.waterSystem = waterSystem;
-        this.pestControlSystem = pestControlSystem;
-        this.tempControlSystem = tempControlSystem;
-    }
+
 
     /// Initializes a garden, loads the plants from csv file and runs the first watering system pass
     /// Called once the simulation starts to get all the plants and systems up and running
+    /// Starts the scheduler for the systems to run automatically
     public void initializeGarden() {
         logger.info("[API] initializeGarden() called");
         try {
-            garden.initGarden();      // uses loadFromCsv()
-            waterSystem.run();
-            logger.info("Garden initialized with {} plants", garden.getPlantsList().size());
+        garden.initGarden();      // uses loadFromCsv()
+        waterSystem.run();
+        logger.info("Garden initialized with {} plants", garden.getPlantsList().size());
+
+            startScheduler();
+            logger.info("Simulation scheduler started - clock is now running");
+
         } catch (Exception e) {
             logger.error("Error initializing garden", e);
             logger.error("Exiting program... Critical error in garden initialization");
@@ -57,7 +61,115 @@ public class GertenSimulationAPI {
         }
     }
 
+    /**
+     * Starts the simulation scheduler that handles hourly and daily updates.
+     * This is called automatically by initializeGarden().
+     */
+    private void startScheduler() {
+        // Stop existing scheduler if one is already running
+        if (scheduler != null) {
+            logger.warn("Stopping existing scheduler before starting new one - Instance: {}", scheduler.hashCode());
+            scheduler.stop();
+            scheduler = null; // Clear reference
+            try {
+                // Wait for the old scheduler to fully stop and executor to terminate
+                Thread.sleep(500); // Increased wait time
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }
+        logger.info("Getting singleton scheduler instance");
+        scheduler = Schedular.getInstance();
+
+        // Hourly tick: water consumption and temperature updates
+        scheduler.setOnHourTick(() -> {
+            try {
+                waterSystem.tickHour();
+                tempControlSystem.tickHour();
+                logger.debug("Hourly tick: water consumption and temperature updates applied");
+            } catch (Exception e) {
+                logger.error("Error during hourly tick", e);
+            }
+        });
+
+        // Daily tick: full daily maintenance cycle
+        scheduler.setOnDayTick(() -> {
+            try {
+                int day = dayCounter.incrementAndGet();
+                logger.info("=== Simulated Day {} begins ===", day);
+
+                // Pest control (detect and treat parasites)
+                boolean pestPresent = pestControlSystem.tickDay();
+                if (pestPresent) {
+                    logger.info("Daily pest control finished.");
+                }
+
+                // Watering system (automatic daily watering and emergency watering)
+                waterSystem.tickDay();
+
+                // Temperature system (recalculate heat indices)
+                tempControlSystem.tickDay();
+
+                // Update plants' consecutiveZeroHealthDays and check for death
+                garden.tickDay();
+
+                logger.info("=== Simulated Day {} end ===", day);
+
+                // Notify waiting threads that a day has completed
+                synchronized (dayLock) {
+                    currentDay = day;
+                    dayLock.notifyAll();
+                }
+
+                // After 24 days, automatically call getState() as per specification
+                if (day == 24) {
+                    logger.info("24 days completed - invoking getState()");
+                    getState();
+                }
+            } catch (Exception e) {
+                logger.error("Error during daily tick", e);
+            }
+        });
+
+        scheduler.start();
+    }
+
+    /**
+     * Stops the simulation scheduler.
+     * Useful for cleanup when simulation is complete.
+     */
+    public void stopScheduler() {
+        if (scheduler != null) {
+            scheduler.stop();
+            logger.info("Simulation scheduler stopped");
+        }
+    }
+
+    /**
+     * Waits for the scheduler to complete the specified day.
+     * This is useful for synchronizing test scripts with the scheduler.
+     *
+     * @param targetDay The day number to wait for (1-based)
+     * @param timeoutMillis Maximum time to wait in milliseconds
+     * @return true if the day was reached, false if timeout occurred
+     * @throws InterruptedException if the thread is interrupted
+     */
+    public boolean waitForDay(int targetDay, long timeoutMillis) throws InterruptedException {
+        synchronized (dayLock) {
+            long startTime = System.currentTimeMillis();
+            while (currentDay < targetDay) {
+                long remaining = timeoutMillis - (System.currentTimeMillis() - startTime);
+                if (remaining <= 0) {
+                    return false; // Timeout
+                }
+                dayLock.wait(remaining);
+            }
+            return currentDay >= targetDay;
+        }
+    }
+
     /// Returns a snapshot of the current plants, their water requirements and their vulnerabilities
+
     public Map<String, Object> getPlants() {
         logger.info("[API] getPlants() called");
         return garden.getPlants();
@@ -93,7 +205,7 @@ public class GertenSimulationAPI {
     /// Invokes a parasite attack on the garden's plants
     /// @param parasite The name of the attacking parasite
     public void parasite(String parasite) {
-        logger.info("parasite({}) called", parasite);
+        logger.info("[API] parasite({}) called", parasite);
         try {
             pestControlSystem.applyParasiteAttack(parasite);
         } catch (Exception e) {
