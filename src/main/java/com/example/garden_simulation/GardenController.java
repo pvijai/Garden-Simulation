@@ -113,7 +113,6 @@ public class GardenController extends Application {
 
         rainController = new RainController(this, rootPane, waterSystem);
         pestController = new PestController(this, pestControlSystem);
-        pestControlSystem.setPestController(this.pestController);
         tempController = new TempController(tempControlSystem, grid);
 
         NewPlantDialog plantDialog = new NewPlantDialog(garden, logger, this::refreshGrid);
@@ -208,10 +207,18 @@ public class GardenController extends Application {
 
             // This is here to kill the pests the following day instead of immediately after the attack
             // This will give a chance for the UI to show the pest tag on the attacked plants
-            pestControlSystem.tickDay();
+            boolean pestPresent=pestControlSystem.tickDay();
 
-            PauseTransition delay = new PauseTransition(Duration.seconds(15));
-            delay.setOnFinished(e -> {
+            if(pestPresent){
+                Platform.runLater(() -> {
+                pestController.playGasEffect();
+                pestController.startPestTreatment();
+                logger.info("Daily pest control finished.");
+                logger.info("-----------------------------------------------------------");
+                });
+            }
+            // schedule random daily event after 15 seconds
+            schedular.scheduleDelayed(() -> {
             // one random API event per day, like the spec
             int eventType = random.nextInt(3); // 0 rain, 1 temp, 2 parasite
             //int eventType = 1;
@@ -257,10 +264,8 @@ public class GardenController extends Application {
             if(day == 24){
                 api.getState();
             }
-        });
-
-        delay.play();
-        });
+        },15_000L);
+    });
         schedular.start();
     }
 

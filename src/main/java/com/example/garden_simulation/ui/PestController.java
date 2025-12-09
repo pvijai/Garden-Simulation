@@ -147,7 +147,7 @@ public class PestController {
 
     /// Initiates pest control on all pests in the garden
     public void startPestTreatment() {
-        logger.info("Gardener controlls all the pests in the Garden");
+        logger.info("Starting pest treatment");
         pestControlSystem.clearAllActiveParasites();
         gardenController.refreshGrid();
     }

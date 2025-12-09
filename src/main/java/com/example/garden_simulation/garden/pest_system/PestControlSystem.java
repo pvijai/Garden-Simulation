@@ -16,17 +16,11 @@ public class PestControlSystem {
     private static final Logger logger = LogManager.getLogger(PestControlSystem.class);
 
     private final Garden garden;
-    private PestController pestController;
-
     /// Constructor that takes a reference to the garden
     public PestControlSystem(Garden garden) {
         this.garden = garden;
 
     }
-    public void setPestController(PestController pestController) {
-        this.pestController = pestController;
-    }
-
     /// Applies a parasite attack on all the plants that are vulnerable to the given parasite
     /// @param parasite The name of the parasite that's currently attacking the garden
     public int applyParasiteAttack(String parasite) {
@@ -57,13 +51,12 @@ public class PestControlSystem {
         logger.info("-----------------------------------------------------------");
     }
 
-    /// Gardener kills all the parasite from all the plants that are vulnerable in the garden
+    /// kills all the parasite from all the plants that are vulnerable in the garden
     public void clearAllActiveParasites() {
         Set<Pest> active = new HashSet<>();
         for (Plant plant : garden.getPlantsList()) {
             active.addAll(plant.getAttackedBy());
         }
-
         for (Pest pest : active) {
             clearParasite(pest.toString());
         }
@@ -71,7 +64,7 @@ public class PestControlSystem {
 
     /// Called at the start of each day
     /// Kills active pests in the garden
-    public void tickDay() {
+    public boolean tickDay() {
         logger.info("Daily pest control check started...");
 
         Set<Pest> activePests = new HashSet<>();
@@ -83,21 +76,13 @@ public class PestControlSystem {
         if (activePests.isEmpty()) {
             logger.info("Daily pest control: no active pests found.");
             logger.info("-----------------------------------------------------------");
-            return;
+            return false;
         }
-
-        logger.info("Daily pest control: found active pests: {}", activePests);
-
-        for (Pest pest : activePests) {
-            releasePestKiller(pest);
-           if (pestController != null)
-            pestController.playGasEffect();
+        else{
+            logger.info("Daily pest control: found active pests: {}", activePests);
+            return true;
         }
-
-        logger.info("Daily pest control finished.");
-        logger.info("-----------------------------------------------------------");
     }
-
     /// Releases a pest killer for a given pest
     /// Clears the pest off each affected plant
     public void releasePestKiller(Pest pest) {

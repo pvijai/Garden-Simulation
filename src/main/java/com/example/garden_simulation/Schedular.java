@@ -86,4 +86,14 @@ public class Schedular {
         paused = false;
         logger.info("Simulation resumed");
     }
+    public void scheduleDelayed(Runnable task, long delayMillis) {
+        executor.schedule(() -> {
+            try {
+                task.run();
+            } catch (Throwable t) {
+                logger.error("Error during delayed task", t);
+            }
+        }, delayMillis, TimeUnit.MILLISECONDS);
+    }
+
 }
