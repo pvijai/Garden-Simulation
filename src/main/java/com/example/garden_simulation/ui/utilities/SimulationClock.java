@@ -9,6 +9,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.concurrent.atomic.AtomicInteger;
 
+/// Shows the active runtime of the simulation
 public class SimulationClock {
 
     // parameters for the simulation clock
@@ -26,6 +27,7 @@ public class SimulationClock {
         this.dayLabel.setText("Day: 1");
     }
 
+    /// Starts the runtime clock
     public void startRuntimeClock() {
         simStart = Instant.now();
 
@@ -36,6 +38,7 @@ public class SimulationClock {
         runtimeTimeline.play();
     }
 
+    /// Updates the clock to a more current value
     private void updateRuntimeLabel() {
         Duration elapsed = Duration.between(simStart, Instant.now());
         long totalSeconds = elapsed.getSeconds();
@@ -48,6 +51,8 @@ public class SimulationClock {
         );
     }
 
+    /// Increments the number of consumption ticks that have happened
+    /// Also updates the Simulated Day counter if necessary
     public void onConsumptionTick() {
         int ticks = consumptionTicks.incrementAndGet();
 
@@ -60,17 +65,21 @@ public class SimulationClock {
         }
     }
 
+    /// Stops the clock
     public void stop() {
         if (runtimeTimeline != null) {
             runtimeTimeline.stop();
         }
     }
+
+    /// Pauses the clock
     public void pause() {
         if (runtimeTimeline != null) {
             runtimeTimeline.pause();
         }
     }
 
+    /// Starts the clock from a paused state
     public void resume() {
         if (runtimeTimeline != null) {
             runtimeTimeline.play();

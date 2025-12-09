@@ -25,6 +25,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 
+/// The UI Grid that shows the plants and plant statuses within the garden
 public class GardenGrid {
 
     private final Garden garden;
@@ -49,7 +50,7 @@ public class GardenGrid {
         grid.setVgap(10);
     }
 
-    // Helper method to force rotation of progress bar
+    /// Helper method to force rotation of progress bar
     private Node createVerticalGradientBar(double value, String gradientCss) {
         GradientProgressBar bar = new GradientProgressBar(value, gradientCss);
         bar.setPrefWidth(60);   // horizontal length before rotation
@@ -67,10 +68,12 @@ public class GardenGrid {
         return holder;
     }
 
+    /// Attempts to retrieve an image from the cache before retrieving it from memory
     private Image getCachedImage(String path) {
         return imageCache.computeIfAbsent(path, k -> new Image(Objects.requireNonNull(getClass().getResourceAsStream(k))));
     }
 
+    /// Creates a UI element representing a single plant in the garden and its current status
     private VBox createPlantNode(Plant p) {
         ImageView icon = new ImageView(getCachedImage(p.getIconPath()));
         icon.setFitWidth(50);
@@ -171,6 +174,7 @@ public class GardenGrid {
         return box;
     }
 
+    /// Creates an empty plot in the garden
     private StackPane createEmptyNode(int x, int y) {
         StackPane cell = new StackPane();
         cell.setPrefSize(80, 80);
@@ -213,7 +217,7 @@ public class GardenGrid {
         return cell;
     }
 
-    //render the grid
+    /// Render the grid
     public void refreshGrid() {
         grid.getChildren().clear();
 
@@ -233,6 +237,8 @@ public class GardenGrid {
             }
         }
     }
+
+    /// Plays the sprinkler effect while watering plants
     public void playSprinklerEffect(Node plantNode, double intensity, Plant p) {
 
         intensity = Math.max(0, Math.min(1, intensity));

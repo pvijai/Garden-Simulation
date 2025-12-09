@@ -9,6 +9,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.layout.*;
 
+/// User control bar contains buttons allowing the user to activate functions of the system
 public class ControlBar {
 
     private final HBox root;
@@ -89,14 +90,17 @@ public class ControlBar {
         );
     }
 
+    /// Returns the container of the control bar
     public Node getNode() {
         return root;
     }
 
+    /// Returns the runtime clock label of the control bar
     public Label getRuntimeLabel() {
         return runtimeLabel;
     }
 
+    /// Returns the day counter label of the control bar
     public Label getDayLabel() {
         return dayLabel;
     }

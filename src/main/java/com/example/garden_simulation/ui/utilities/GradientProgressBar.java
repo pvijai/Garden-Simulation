@@ -6,6 +6,7 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.shape.Rectangle;
 
+/// A gradient progress bar used to represent actively changing elements in the UI
 public class GradientProgressBar extends StackPane {
 
     private final DoubleProperty progress = new SimpleDoubleProperty(0);
@@ -52,6 +53,7 @@ public class GradientProgressBar extends StackPane {
         setProgress(initialProgress);
     }
 
+    /// Sets the amount that the bar should be filled
     public void setProgress(double value) {
         progress.set(value);
     }

@@ -16,6 +16,7 @@ import javafx.util.Duration;
 import java.util.ArrayList;
 import java.util.List;
 
+/// Controls all UI elements related to the rain animations
 public class RainController {
 
     private final GardenController gardenController;
@@ -31,6 +32,7 @@ public class RainController {
         this.waterSystem=waterSystem;
     }
 
+    /// Initiates the rain animation to play in the UI
     private void startRainAnimation() {
         raindrops.clear();
 
@@ -72,6 +74,7 @@ public class RainController {
         stopTimeline.play();
     }
 
+    /// Simulates a rain event and passes it to the Water System for processing
     public void simulateRainEvent(int amount) {
        startRainAnimation();
         waterSystem.rain(amount);

@@ -1,6 +1,8 @@
 package com.example.garden_simulation.garden.plants;
 
+/// Used for validating the parameters of an instantiable Plant subclass
 public abstract class Validator {
+    /// Checks that the plant's parameters are within the valid ranges
     public static void validate(String plantName, int plantWaterRequirement, int plantMinTemperature, int plantMaxTemperature,
                                 int minWater, int maxWater,
                                 int minMinTemperature, int maxMinTemperature,

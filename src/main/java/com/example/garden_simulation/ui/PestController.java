@@ -21,14 +21,18 @@ import javafx.scene.paint.Color;
 import java.util.List;
 import javafx.application.Platform;
 
+/// Controls the UI elements related to the Pest Control System
 public class PestController {
     private static final Logger logger = LogManager.getLogger(PestController.class);
+
     private final PestControlSystem pestControlSystem;
     private final GardenController gardenController;
+
     public PestController(GardenController gardenController, PestControlSystem pestControlSystem) {
         this.gardenController = gardenController;
         this.pestControlSystem = pestControlSystem;
     }
+
     /// Helper method to capitalize words in parasite dialog box
     private String capitalizeWords(String input) {
         String[] words = input.toLowerCase().split("\\s+");
@@ -40,6 +44,8 @@ public class PestController {
         }
         return sb.toString().trim();
     }
+
+    /// Shows the dialog allowing a user to simulate a parasite attack in the garden
     public void showParasiteDialog() {
         List<String> parasiteList =
                 PestRegistry.PEST_CONTROL_MAP.keySet().stream()
@@ -90,6 +96,8 @@ public class PestController {
             }
         });
     }
+
+    /// Plays the gas effect showing that a pesticide was disseminated and a parasite was killed
     public void playGasEffect() {
         Platform.runLater(() -> {
         if (!(gardenController.getGridPane().getParent() instanceof Pane parent)) return;
@@ -136,6 +144,8 @@ public class PestController {
         fadeOut.play();
         });
     }
+
+    /// Initiates pest control on all pests in the garden
     public void startPestTreatment() {
         logger.info("Gardener controlls all the pests in the Garden");
         pestControlSystem.clearAllActiveParasites();

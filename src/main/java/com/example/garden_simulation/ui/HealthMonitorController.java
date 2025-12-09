@@ -5,6 +5,7 @@ import javafx.scene.control.Alert;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+/// Controls the plant health monitoring for a single plant
 public class HealthMonitorController {
     private static final Logger logger = LogManager.getLogger(HealthMonitorController.class);
 
@@ -13,6 +14,7 @@ public class HealthMonitorController {
         this.p = plant;
     }
 
+    /// Shows plant status for when the user clicks on an occupied garden plot
     public void showInfo() {
         logger.info("Showing health info for plant {}", p.getName());
         Alert alert = new Alert(Alert.AlertType.INFORMATION);

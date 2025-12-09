@@ -11,6 +11,7 @@ import org.apache.logging.log4j.core.config.Property;
 import java.io.Serializable;
 import java.nio.charset.StandardCharsets;
 
+/// This class helps show the system log in the UI while keeping it constantly up to date
 public class UiLog extends AbstractAppender {
 
     private final TextArea target;
@@ -24,6 +25,7 @@ public class UiLog extends AbstractAppender {
         this.target = target;
     }
 
+    /// Appends a new log event to the log in the UI
     @Override
     public void append(LogEvent event) {
         String msg;

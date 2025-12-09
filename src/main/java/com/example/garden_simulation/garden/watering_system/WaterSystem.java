@@ -18,17 +18,11 @@ public class WaterSystem {
 
     private final Garden garden;
 
-
-    // To refresh UI after each tick
-    private Runnable onTickUi;
-
-    // To count days by consumption of water
-    private Runnable onConsumptionTick;
-
-
     public WaterSystem(Garden garden) {
         this.garden = garden;
     }
+
+    /// Waters all plants based on moisture level and water requirements
     public void run(){
         logger.info("Watering all plants based on the watering requirements");
 
@@ -41,9 +35,9 @@ public class WaterSystem {
         }
     }
 
-    // 1 hour should represent 1 full day in real life
-    // tick hour represents simulated 4 hours
-    // 1 simulated hour should be run in 10 minutes
+    /// 1 hour should represent 1 full day in real life
+    /// tick hour represents simulated 4 hours
+    /// 1 simulated hour should be run in 10 minutes
     public void tickHour() {
         logger.info("Consuming 1/6th of water per plant");
 
@@ -57,13 +51,9 @@ public class WaterSystem {
         }
       //  logger.info("---------------------------------------------------------------------");
 
-        if (onConsumptionTick != null) {
-            onConsumptionTick.run();
-        }
-        if (onTickUi != null) {
-            onTickUi.run();
-        }
     }
+
+    /// Runs at the start of each day: replenishes all plant's water levels
     public void tickDay() {
         logger.info("Daily watering actions: sprinklers + dryness check");
 
@@ -74,14 +64,7 @@ public class WaterSystem {
         autoWaterLowPlants();
     }
 
-    // set a UI update runnable to be executed on JavaFX thread after each tick
-    public void setOnTickUi(Runnable onTickUi) {
-        this.onTickUi = onTickUi;
-    }
-    public void setOnConsumptionTick(Runnable r) {
-        this.onConsumptionTick = r;
-    }
-
+    /// Waters extremely dry plants based on moisture level and water requirements
     private void autoWaterLowPlants() {
         logger.info("Checking for dry plants...");
 
@@ -95,12 +78,9 @@ public class WaterSystem {
             }
         }
         logger.info("---------------------------------------------------------------------");
-        if (onTickUi != null) {
-            onTickUi.run();
-        }
     }
 
-    //when rain is detected
+    /// Simulates a rain event
     public void rain(int rainIntensity) {
         logger.info("Hey!! It is raining");
         for(Plant plant: garden.getPlantsList()){

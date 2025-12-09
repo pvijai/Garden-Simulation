@@ -9,6 +9,7 @@ import javafx.scene.control.*;
 import javafx.scene.layout.GridPane;
 import org.apache.logging.log4j.Logger;
 
+/// The dialog that activated when adding a new plant to an empty plot in the garden
 public class NewPlantDialog {
 
     private final Garden garden;
@@ -21,6 +22,8 @@ public class NewPlantDialog {
         this.refreshUi = refreshUi;
     }
 
+    /// Shows the add plant dialog to the user
+    /// Activated when clicking on an empty garden plot
     public void showAddPlantDialog(int x, int y) {
 
         Dialog<Plant> dialog = new Dialog<>();

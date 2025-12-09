@@ -12,14 +12,12 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/// The Garden object contains all information about the plants within the garden
 public class Garden {
     private static final Logger logger = LogManager.getLogger(Garden.class);
     private final int width;
     private final int length;
     private final Plant[][] gardenPlants;
-    public Plant[][] getGardenPlants() {
-        return gardenPlants;
-    }
 
     public Garden(int width, int length) {
         this.width = width;
@@ -27,6 +25,7 @@ public class Garden {
         this.gardenPlants = new Plant[width][length];
     }
 
+    /// Loads the garden plants from the predefined CSV file
     public void loadFromCsv() throws IOException {
         logger.info("Loading plants...");
         try (BufferedReader br = Files.newBufferedReader(Path.of("src/main/java/com/example/garden_simulation/garden/plants/plants.csv"))) {
@@ -54,6 +53,12 @@ public class Garden {
         }
     }
 
+    /// Returns the 2-dimensional array representing the grid of plants in the garden
+    public Plant[][] getGardenPlants() {
+        return gardenPlants;
+    }
+
+    /// Returns a list of all the plant names in the garden as strings
     public List<String> getPlantNames() {
         List<String> plantNames = new ArrayList<>();
         for (int i = 0; i < width; i++) {
@@ -65,6 +70,8 @@ public class Garden {
         }
         return plantNames;
     }
+
+    /// Returns a list of each plant's water requirement currently in the garden
     public List<Integer> getPlantWaterRequirements(){
         List<Integer> plantWaterRequirements = new ArrayList<>();
         for (int i = 0; i < width; i++) {
@@ -77,6 +84,7 @@ public class Garden {
         return plantWaterRequirements;
     }
 
+    /// Returns a list of each plant's parasite vulnerabilities currently in the garden
     public List<List<String>> getPlantParasites(){
         List<List<String>> plantParasites = new ArrayList<>();
         for (int i = 0; i < width; i++) {
@@ -89,6 +97,8 @@ public class Garden {
         return plantParasites;
     }
 
+    /// Initializes the garden from the predefined CSV file
+    /// Also catches any possible exceptions
     public void initGarden() {
         try {
             loadFromCsv();
@@ -101,6 +111,8 @@ public class Garden {
             System.exit(1); // exit the program if the garden initialization fails
         }
     }
+
+    /// Returns the map of plant information as defined by the required API
     public Map<String, Object> getPlants(){
         Map<String, Object> map = new HashMap<>();
         map.put("plants", getPlantNames());
@@ -108,6 +120,8 @@ public class Garden {
         map.put("parasites", getPlantParasites());
         return map;
     }
+
+    /// Returns a list of the plants in the garden
     public List<Plant> getPlantsList() {
         List<Plant> plants = new ArrayList<>();
         for (int i = 0; i < width; i++) {
@@ -120,11 +134,12 @@ public class Garden {
         return plants;
     }
 
-
-
+    /// Inserts a plant into the garden at its defined (x, y) coordinates
     public void putPlant(Plant plant) {
         gardenPlants[plant.getX()][plant.getY()] = plant;
     }
+
+    /// Updates each plant at the beginning of the day and logs if any plants have died
     public void tickDay() {
         for (Plant p : getPlantsList()) {
             p.updateDaily();
