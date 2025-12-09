@@ -374,4 +374,69 @@ Dead plants can't be revived.
 
 ---
 
+## Documentation
+
+### JavaDoc API Documentation
+
+The project includes comprehensive JavaDoc documentation for all classes, methods, and fields. The generated JavaDoc is located in the `javadoc/` directory.
+
+**Viewing JavaDoc After Pushing to Repository:**
+
+#### Option 1: View on GitHub/GitLab
+1. Navigate to your repository on GitHub/GitLab
+2. Browse to the `javadoc/` folder
+3. Click on `index.html`
+4. GitHub will render the HTML file directly in the browser
+5. You can navigate through all classes and methods using the links
+
+#### Option 2: View Locally After Cloning
+1. Clone the repository: `git clone <repository-url>`
+2. Navigate to the project directory
+3. Open `javadoc/index.html` in your web browser:
+   - **macOS/Linux**: `open javadoc/index.html` or `xdg-open javadoc/index.html`
+   - **Windows**: Double-click `javadoc/index.html` or open it with your browser
+   - **Any OS**: Right-click the file → "Open with" → Choose your browser
+
+#### Option 3: Use a Local Web Server (Recommended for Full Functionality)
+Some Javadoc features work better with a web server due to CORS restrictions:
+```bash
+# Python 3
+cd javadoc
+python3 -m http.server 8000
+# Then open http://localhost:8000/index.html in your browser
+
+# Or using Node.js (if you have it installed)
+npx http-server javadoc -p 8000
+# Then open http://localhost:8000/index.html in your browser
+```
+
+#### Option 4: GitHub Pages (For Public Hosting)
+If you want to host the Javadoc publicly via GitHub Pages:
+
+**Method A: Deploy Javadoc folder directly**
+1. Go to repository Settings → Pages
+2. Under "Build and deployment", select "Deploy from a branch"
+3. Set Branch to `main` (or your default branch)
+4. Set Folder to `/javadoc` (select it from the dropdown)
+5. Click "Save"
+6. Your Javadoc will be available at: `https://<username>.github.io/<repo-name>/index.html`
+
+**Method B: Use /docs folder (Alternative)**
+1. Copy the `javadoc/` folder contents to a `docs/` folder in your repository
+2. In Settings → Pages, set Folder to `/docs`
+3. Access at: `https://<username>.github.io/<repo-name>/index.html`
+
+**Note:** After enabling GitHub Pages, it may take a few minutes for the site to be available. GitHub will provide the exact URL once deployment is complete.
+
+**Regenerating JavaDoc:**
+To regenerate the JavaDoc documentation from source code:
+```bash
+mvn javadoc:javadoc
+```
+This will update the `javadoc/` directory with the latest documentation from the source code comments.
+
+**Note:** The JavaDoc is included in the repository for easy access during code review and submission. It can be regenerated at any time using the Maven command above.
+
+---
+
 **Note:** This system is designed to run continuously for 24+ hours without crashing. All exceptions are handled gracefully to ensure continuous operation.
