@@ -5,6 +5,7 @@ import com.example.garden_simulation.garden.plants.PlantFactory;
 
 import java.util.List;
 
+/// Contains all important attributes unique to Agave
 public class Agave extends Succulent{
     private static final String NAME = "Agave";
     private static final int WATER_REQUIREMENT = 6;
@@ -16,10 +17,12 @@ public class Agave extends Succulent{
     private Agave(int x, int y) {
         super(x, y, NAME, PARASITES, WATER_REQUIREMENT, MIN_TEMPERATURE, MAX_TEMPERATURE, NOTES);
     }
+
     static {
         PlantFactory.register("Succulent", NAME, Agave::create);
     }
 
+    /// Creates an instance of Agave at (x, y)
     public static Agave create(int x, int y) {
         if (!isValid(NAME, WATER_REQUIREMENT, MIN_TEMPERATURE, MAX_TEMPERATURE)) {
             return null;

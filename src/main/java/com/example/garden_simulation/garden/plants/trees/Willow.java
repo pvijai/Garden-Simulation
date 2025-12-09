@@ -5,6 +5,7 @@ import com.example.garden_simulation.garden.plants.PlantFactory;
 
 import java.util.List;
 
+/// Contains all important attributes unique to a Willow tree
 public class Willow extends Tree{
     private static final String NAME = "Willow";
     private static final int WATER_REQUIREMENT = 38;
@@ -16,10 +17,12 @@ public class Willow extends Tree{
     private Willow(int x, int y) {
         super(x, y, NAME, PARASITES, WATER_REQUIREMENT, MIN_TEMPERATURE, MAX_TEMPERATURE, NOTES);
     }
+
     static {
         PlantFactory.register("Tree", NAME, Willow::create);
     }
 
+    /// Creates an instance of Willow at (x, y)
     public static Willow create(int x, int y) {
         if (!isValid(NAME, WATER_REQUIREMENT, MIN_TEMPERATURE, MAX_TEMPERATURE)) {
             return null;

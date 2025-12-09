@@ -5,6 +5,7 @@ import com.example.garden_simulation.garden.plants.PlantFactory;
 
 import java.util.List;
 
+/// Contains all important attributes unique to Aloe Vera
 public class AloeVera extends Succulent{
     private static final String NAME = "AloeVera";
     private static final int WATER_REQUIREMENT = 5;
@@ -16,9 +17,12 @@ public class AloeVera extends Succulent{
     private AloeVera(int x, int y) {
         super(x, y, NAME, PARASITES, WATER_REQUIREMENT, MIN_TEMPERATURE, MAX_TEMPERATURE, NOTES);
     }
+
     static {
         PlantFactory.register("Succulent", NAME, AloeVera::create);
     }
+
+    /// Creates an instance of AloeVera at (x, y)
     public static AloeVera create(int x, int y) {
         if (!isValid(NAME, WATER_REQUIREMENT, MIN_TEMPERATURE, MAX_TEMPERATURE)) {
             return null;

@@ -8,6 +8,8 @@ import org.apache.logging.log4j.Logger;
 
 import java.util.List;
 
+/// Intermediate class containing constraints unique to all types of grasses in the garden
+/// Subclasses of grass must have fields within the constraints to be valid
 public abstract class Grass extends Plant {
     private static final String ICON_PATH = "/icon/grass.png";
 
@@ -25,6 +27,7 @@ public abstract class Grass extends Plant {
         setMaxSurvivalDays(6);
     }
 
+    /// Ensures a grass has valid values based on the constraint fields
     public static boolean isValid(String name, int water, int minT, int maxT) {
         try {
             Validator.validate(name, water, minT, maxT, MIN_WATER_REQUIREMENT, MAX_WATER_REQUIREMENT, MIN_MIN_TEMPERATURE, MAX_MIN_TEMPERATURE, MIN_MAX_TEMPERATURE, MAX_MAX_TEMPERATURE);

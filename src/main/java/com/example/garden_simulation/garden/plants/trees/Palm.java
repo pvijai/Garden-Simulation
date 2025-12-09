@@ -5,6 +5,7 @@ import com.example.garden_simulation.garden.plants.PlantFactory;
 
 import java.util.List;
 
+/// Contains all important attributes unique to a Palm tree
 public class Palm extends Tree{
     private static final String NAME = "Palm";
     private static final int WATER_REQUIREMENT = 26;
@@ -16,10 +17,12 @@ public class Palm extends Tree{
     private Palm(int x, int y) {
         super(x, y, NAME, PARASITES, WATER_REQUIREMENT, MIN_TEMPERATURE, MAX_TEMPERATURE, NOTES);
     }
+
     static {
         PlantFactory.register("Tree", NAME, Palm::create);
     }
 
+    /// Creates an instance of Palm at (x, y)
     public static Palm create(int x, int y) {
         if (!isValid(NAME, WATER_REQUIREMENT, MIN_TEMPERATURE, MAX_TEMPERATURE)) {
             return null;

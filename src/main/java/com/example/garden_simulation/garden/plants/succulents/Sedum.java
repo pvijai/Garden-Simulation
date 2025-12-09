@@ -5,6 +5,7 @@ import com.example.garden_simulation.garden.plants.PlantFactory;
 
 import java.util.List;
 
+/// Contains all important attributes unique to Sedum
 public class Sedum extends Succulent{
     private static final String NAME = "Sedum";
     private static final int WATER_REQUIREMENT = 3;
@@ -16,10 +17,12 @@ public class Sedum extends Succulent{
     private Sedum(int x, int y) {
         super(x, y, NAME, PARASITES, WATER_REQUIREMENT, MIN_TEMPERATURE, MAX_TEMPERATURE, NOTES);
     }
+
     static {
         PlantFactory.register("Succulent", NAME, Sedum::create);
     }
 
+    /// Creates an instance of Sedum at (x, y)
     public static Sedum create(int x, int y) {
         if (!isValid(NAME, WATER_REQUIREMENT, MIN_TEMPERATURE, MAX_TEMPERATURE)) {
             return null;

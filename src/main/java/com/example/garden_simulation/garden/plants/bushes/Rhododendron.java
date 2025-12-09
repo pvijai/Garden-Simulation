@@ -5,6 +5,7 @@ import com.example.garden_simulation.garden.plants.PlantFactory;
 
 import java.util.List;
 
+/// Contains all important attributes unique to a Rhododendron bush
 public class Rhododendron extends Bush{
     private static final String NAME = "Rhododendron";
     private static final int WATER_REQUIREMENT = 27;
@@ -16,9 +17,12 @@ public class Rhododendron extends Bush{
     private Rhododendron(int x, int y) {
         super(x, y, NAME, PARASITES, WATER_REQUIREMENT, MIN_TEMPERATURE, MAX_TEMPERATURE, NOTES);
     }
+
     static {
         PlantFactory.register("Bush", NAME, Rhododendron::create);
     }
+
+    /// Creates an instance of Rhododendron at (x, y)
     public static Rhododendron create(int x, int y) {
         if (!isValid(NAME, WATER_REQUIREMENT, MIN_TEMPERATURE, MAX_TEMPERATURE)) {
             return null;

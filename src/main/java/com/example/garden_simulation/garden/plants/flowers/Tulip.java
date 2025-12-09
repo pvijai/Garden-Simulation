@@ -5,6 +5,7 @@ import com.example.garden_simulation.garden.plants.PlantFactory;
 
 import java.util.List;
 
+/// Contains all important attributes unique to a Tulip plant
 public class Tulip extends Flower{
     private static final String NAME = "Tulip";
     private static final int WATER_REQUIREMENT = 10;
@@ -16,9 +17,12 @@ public class Tulip extends Flower{
     private Tulip(int x, int y) {
         super(x, y, NAME, PARASITES, WATER_REQUIREMENT, MIN_TEMPERATURE, MAX_TEMPERATURE, NOTES);
     }
+
     static {
         PlantFactory.register("Flower", NAME, Tulip::create);
     }
+
+    /// Creates an instance of Tulip at (x, y)
     public static Tulip create(int x, int y) {
         if (!isValid(NAME, WATER_REQUIREMENT, MIN_TEMPERATURE, MAX_TEMPERATURE)) {
             return null;

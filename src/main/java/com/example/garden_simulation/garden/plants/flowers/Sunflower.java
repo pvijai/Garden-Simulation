@@ -5,6 +5,7 @@ import com.example.garden_simulation.garden.plants.PlantFactory;
 
 import java.util.List;
 
+/// Contains all important attributes unique to a Sunflower plant
 public class Sunflower extends Flower{
     private static final String NAME = "Sunflower";
     private static final int WATER_REQUIREMENT = 20;
@@ -16,9 +17,12 @@ public class Sunflower extends Flower{
     private Sunflower(int x, int y) {
         super(x, y, NAME, PARASITES, WATER_REQUIREMENT, MIN_TEMPERATURE, MAX_TEMPERATURE, NOTES);
     }
+
     static {
         PlantFactory.register("Flower", NAME, Sunflower::create);
     }
+
+    /// Creates an instance of Sunflower at (x, y)
     public static Sunflower create(int x, int y) {
         if (!isValid(NAME, WATER_REQUIREMENT, MIN_TEMPERATURE, MAX_TEMPERATURE)) {
             return null;

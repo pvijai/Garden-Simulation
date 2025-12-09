@@ -5,6 +5,7 @@ import com.example.garden_simulation.garden.plants.PlantFactory;
 
 import java.util.List;
 
+/// Contains all important attributes unique to Centipede Grass
 public class CentipedeGrass extends Grass{
     private static final String NAME = "Centipede Grass";
     private static final int WATER_REQUIREMENT = 12;
@@ -16,9 +17,12 @@ public class CentipedeGrass extends Grass{
     private CentipedeGrass(int x, int y) {
         super(x, y, NAME, PARASITES, WATER_REQUIREMENT, MIN_TEMPERATURE, MAX_TEMPERATURE, NOTES);
     }
+
     static {
         PlantFactory.register("Grass", NAME, CentipedeGrass::create);
     }
+
+    /// Creates an instance of CentipedeGrass at (x, y)
     public static CentipedeGrass create(int x, int y) {
         if (!isValid(NAME, WATER_REQUIREMENT, MIN_TEMPERATURE, MAX_TEMPERATURE)) {
             return null;

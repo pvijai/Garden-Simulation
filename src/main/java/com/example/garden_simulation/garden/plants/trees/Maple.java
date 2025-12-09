@@ -5,6 +5,7 @@ import com.example.garden_simulation.garden.plants.PlantFactory;
 
 import java.util.List;
 
+/// Contains all important attributes unique to a Maple tree
 public class Maple extends Tree{
     private static final String NAME = "Maple";
     private static final int WATER_REQUIREMENT = 28;
@@ -16,10 +17,12 @@ public class Maple extends Tree{
     private Maple(int x, int y) {
         super(x, y, NAME, PARASITES, WATER_REQUIREMENT, MIN_TEMPERATURE, MAX_TEMPERATURE, NOTES);
     }
+
     static {
         PlantFactory.register("Tree", NAME, Maple::create);
     }
 
+    /// Creates an instance of Maple at (x, y)
     public static Maple create(int x, int y) {
         if (!isValid(NAME, WATER_REQUIREMENT, MIN_TEMPERATURE, MAX_TEMPERATURE)) {
             return null;

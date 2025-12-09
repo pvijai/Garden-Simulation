@@ -5,6 +5,7 @@ import com.example.garden_simulation.garden.plants.PlantFactory;
 
 import java.util.List;
 
+/// Contains all important attributes unique to St. Augustine Grass
 public class StAugustineGrass extends Grass{
     private static final String NAME = "St. Augustine Grass";
     private static final int WATER_REQUIREMENT = 15;
@@ -16,9 +17,12 @@ public class StAugustineGrass extends Grass{
     private StAugustineGrass(int x, int y) {
         super(x, y, NAME, PARASITES, WATER_REQUIREMENT, MIN_TEMPERATURE, MAX_TEMPERATURE, NOTES);
     }
+
     static {
         PlantFactory.register("Grass", NAME, StAugustineGrass::create);
     }
+
+    /// Creates an instance of StAugustineGrass at (x, y)
     public static StAugustineGrass create(int x, int y) {
         if (!isValid(NAME, WATER_REQUIREMENT, MIN_TEMPERATURE, MAX_TEMPERATURE)) {
             return null;

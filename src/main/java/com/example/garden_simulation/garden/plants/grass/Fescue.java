@@ -5,6 +5,7 @@ import com.example.garden_simulation.garden.plants.PlantFactory;
 
 import java.util.List;
 
+/// Contains all important attributes unique to Fescue grass
 public class Fescue extends Grass{
     private static final String NAME = "Fescue";
     private static final int WATER_REQUIREMENT = 13;
@@ -16,9 +17,12 @@ public class Fescue extends Grass{
     private Fescue(int x, int y) {
         super(x, y, NAME, PARASITES, WATER_REQUIREMENT, MIN_TEMPERATURE, MAX_TEMPERATURE, NOTES);
     }
+
     static {
         PlantFactory.register("Grass", NAME, Fescue::create);
     }
+
+    /// Creates an instance of Fescue at (x, y)
     public static Fescue create(int x, int y) {
         if (!isValid(NAME, WATER_REQUIREMENT, MIN_TEMPERATURE, MAX_TEMPERATURE)) {
             return null;

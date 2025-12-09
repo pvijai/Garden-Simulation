@@ -5,6 +5,7 @@ import com.example.garden_simulation.garden.plants.PlantFactory;
 
 import java.util.List;
 
+/// Contains all important attributes unique to Haworthia
 public class Haworthia extends Succulent{
     private static final String NAME = "Haworthia";
     private static final int WATER_REQUIREMENT = 4;
@@ -16,10 +17,12 @@ public class Haworthia extends Succulent{
     private Haworthia(int x, int y) {
         super(x, y, NAME, PARASITES, WATER_REQUIREMENT, MIN_TEMPERATURE, MAX_TEMPERATURE, NOTES);
     }
+
     static {
         PlantFactory.register("Succulent", NAME, Haworthia::create);
     }
 
+    /// Creates an instance of Haworthia at (x, y)
     public static Haworthia create(int x, int y) {
         if (!isValid(NAME, WATER_REQUIREMENT, MIN_TEMPERATURE, MAX_TEMPERATURE)) {
             return null;

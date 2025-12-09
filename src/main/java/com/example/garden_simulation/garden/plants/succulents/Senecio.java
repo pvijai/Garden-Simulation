@@ -5,6 +5,7 @@ import com.example.garden_simulation.garden.plants.PlantFactory;
 
 import java.util.List;
 
+/// Contains all important attributes unique to Senecio
 public class Senecio extends Succulent{
     private static final String NAME = "Senecio";
     private static final int WATER_REQUIREMENT = 4;
@@ -16,10 +17,12 @@ public class Senecio extends Succulent{
     private Senecio(int x, int y) {
         super(x, y, NAME, PARASITES, WATER_REQUIREMENT, MIN_TEMPERATURE, MAX_TEMPERATURE, NOTES);
     }
+
     static {
         PlantFactory.register("Succulent", NAME, Senecio::create);
     }
 
+    /// Creates an instance of Senecio at (x, y)
     public static Senecio create(int x, int y) {
         if (!isValid(NAME, WATER_REQUIREMENT, MIN_TEMPERATURE, MAX_TEMPERATURE)) {
             return null;

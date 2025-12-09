@@ -5,6 +5,7 @@ import com.example.garden_simulation.garden.plants.PlantFactory;
 
 import java.util.List;
 
+/// Contains all important attributes unique to a Birch tree
 public class Birch extends Tree{
     private static final String NAME = "Birch";
     private static final int WATER_REQUIREMENT = 32;
@@ -16,10 +17,12 @@ public class Birch extends Tree{
     private Birch(int x, int y) {
         super(x, y, NAME, PARASITES, WATER_REQUIREMENT, MIN_TEMPERATURE, MAX_TEMPERATURE, NOTES);
     }
+
     static {
         PlantFactory.register("Tree", NAME, Birch::create);
     }
 
+    /// Creates an instance of Birch at (x, y)
     public static Birch create(int x, int y) {
         if (!isValid(NAME, WATER_REQUIREMENT, MIN_TEMPERATURE, MAX_TEMPERATURE)) {
             return null;

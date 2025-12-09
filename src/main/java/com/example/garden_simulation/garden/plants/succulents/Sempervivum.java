@@ -5,6 +5,7 @@ import com.example.garden_simulation.garden.plants.PlantFactory;
 
 import java.util.List;
 
+/// Contains all important attributes unique to Sempervivum
 public class Sempervivum extends Succulent{
     private static final String NAME = "Sempervivum";
     private static final int WATER_REQUIREMENT = 4;
@@ -16,10 +17,12 @@ public class Sempervivum extends Succulent{
     private Sempervivum(int x, int y) {
         super(x, y, NAME, PARASITES, WATER_REQUIREMENT, MIN_TEMPERATURE, MAX_TEMPERATURE, NOTES);
     }
+
     static {
         PlantFactory.register("Succulent", NAME, Sempervivum::create);
     }
 
+    /// Creates an instance of Sempervivum at (x, y)
     public static Sempervivum create(int x, int y) {
         if (!isValid(NAME, WATER_REQUIREMENT, MIN_TEMPERATURE, MAX_TEMPERATURE)) {
             return null;

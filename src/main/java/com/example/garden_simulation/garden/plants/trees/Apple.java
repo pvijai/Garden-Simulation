@@ -5,6 +5,7 @@ import com.example.garden_simulation.garden.plants.PlantFactory;
 
 import java.util.List;
 
+/// Contains all important attributes unique to an Apple tree
 public class Apple extends Tree{
     private static final String NAME = "Apple";
     private static final int WATER_REQUIREMENT = 32;
@@ -16,10 +17,12 @@ public class Apple extends Tree{
     private Apple(int x, int y) {
         super(x, y, NAME, PARASITES, WATER_REQUIREMENT, MIN_TEMPERATURE, MAX_TEMPERATURE, NOTES);
     }
+
     static {
         PlantFactory.register("Tree", NAME, Apple::create);
     }
 
+    /// Creates an instance of Apple at (x, y)
     public static Apple create(int x, int y) {
         if (!isValid(NAME, WATER_REQUIREMENT, MIN_TEMPERATURE, MAX_TEMPERATURE)) {
             return null;
