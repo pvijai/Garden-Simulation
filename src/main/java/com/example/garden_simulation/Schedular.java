@@ -6,11 +6,9 @@ import org.apache.logging.log4j.Logger;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
-/**
- * Central simulation time source (Singleton).
- * One "tick" here represents one simulated hour.
- * After 6 ticks we consider that 1 simulated day has passed
- */
+/// Central simulation time source (Singleton).
+/// One "tick" here represents one simulated hour.
+/// After 6 ticks we consider that 1 simulated day has passed
 public class Schedular {
     // 10 seconds real time = 1 simulated 1/6th day
     // For Submission this should be set to 10 minutes which is 600_000
@@ -18,7 +16,7 @@ public class Schedular {
     private volatile boolean paused = false;
 
     private static final Logger logger = LogManager.getLogger(Schedular.class);
-    
+
     // Singleton instance
     private static volatile Schedular instance;
     private static final Object lock = new Object();
@@ -32,17 +30,13 @@ public class Schedular {
     private Runnable onHourTick;   // called every simulated hour
     private Runnable onDayTick;    // called every simulated day (6 hours)
 
-    /**
-     * Private constructor to enforce singleton pattern.
-     */
+    /// Private constructor to enforce singleton pattern.
     private Schedular() {
         this.tickMillis = TICK_INTERVAL;
         createExecutor();
     }
-    
-    /**
-     * Creates a new executor service. Called during initialization and after stop() if restarting.
-     */
+
+    /// Creates a new executor service. Called during initialization and after stop() if restarting.
     private void createExecutor() {
         if (executor != null && !executor.isShutdown()) {
             logger.warn("Creating new executor while old one is still active - shutting down old executor first");
@@ -54,13 +48,10 @@ public class Schedular {
             return t;
         });
     }
-    
-    /**
-     * Gets the singleton instance of the scheduler.
-     * Thread-safe lazy initialization.
-     * 
-     * @return The singleton Schedular instance
-     */
+
+    /// Gets the singleton instance of the scheduler.
+    /// Thread-safe lazy initialization.
+    /// @return The singleton Schedular instance
     public static Schedular getInstance() {
         if (instance == null) {
             synchronized (lock) {
@@ -73,14 +64,17 @@ public class Schedular {
         return instance;
     }
 
+    /// Sets what will happen when an hour tick happens
     public void setOnHourTick(Runnable onHourTick) {
         this.onHourTick = onHourTick;
     }
 
+    /// Sets what will happen when a day tick happens
     public void setOnDayTick(Runnable onDayTick) {
         this.onDayTick = onDayTick;
     }
 
+    /// Starts the ticking of the scheduler
     public void start() {
         if (started) {
             logger.warn("Scheduler already started - ignoring duplicate start() call. Thread: {}", Thread.currentThread().getName());
@@ -97,6 +91,7 @@ public class Schedular {
         logger.info("SimulationScheduler started ({} ms per simulated hour) - Instance: {}", tickMillis, this.hashCode());
     }
 
+    /// Stops the ticking of the scheduler
     public void stop() {
         if (!started) {
             logger.debug("Scheduler not started, nothing to stop");
@@ -121,6 +116,7 @@ public class Schedular {
         logger.info("SimulationScheduler stopped - Instance: {}", this.hashCode());
     }
 
+    /// Catches any error during a tick and continues execution
     private void safeTick() {
         try {
             tick();
@@ -129,6 +125,7 @@ public class Schedular {
         }
     }
 
+    /// Determines whether this tick is an hour tick or a day tick
     private void tick() {
         if (paused) {
             return;
@@ -145,11 +142,14 @@ public class Schedular {
             onDayTick.run();
         }
     }
+
+    /// Pauses all ticks in the scheduler
     public void pause() {
         paused = true;
         logger.info("Simulation paused");
     }
 
+    /// Resumes scheduler ticking
     public void resume() {
         paused = false;
         logger.info("Simulation resumed");

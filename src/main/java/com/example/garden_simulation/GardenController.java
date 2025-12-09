@@ -37,7 +37,7 @@ import java.util.*;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
-
+/// Main class controlling and delegating all UI elements in the garden
 public class GardenController extends Application {
 
     private static final Logger logger = LogManager.getLogger(GardenController.class);
@@ -62,8 +62,7 @@ public class GardenController extends Application {
 
     private boolean paused = false;
 
-
-
+    /// Initializes and starts the garden UI
     @Override
     public void start(Stage stage) throws IOException {
         logger.info("Starting Bloom Garden application");
@@ -99,6 +98,7 @@ public class GardenController extends Application {
         stage.show();
     }
 
+    /// Initializes all necessary fields to start the garden simulation
     public void initializeGarden() throws IOException {
         logger.info("-- Starting Garden Simulation ---");
 
@@ -167,15 +167,17 @@ public class GardenController extends Application {
         }
     }
 
-    //render the grid
+    /// Render the grid
     public void refreshGrid() {
         gridView.refreshGrid();
     }
 
+    /// Returns the application's grid pane
     public GridPane getGridPane() {
         return grid;
     }
 
+    /// Initializes and starts the scheduler for time-based operations
     private void startCentralScheduler(Garden garden) {
 
         schedular = Schedular.getInstance();
@@ -263,14 +265,14 @@ public class GardenController extends Application {
         schedular.start();
     }
 
-
+    /// Picks a random parasite from the available parasites in the pest registry
     private String pickRandomParasite(Random random) {
         final List<String> allParasites = new ArrayList<>(PestRegistry.PEST_CONTROL_MAP.keySet()).stream().map(Pest::toString).toList();
         if (allParasites.isEmpty()) return null;
         return allParasites.get(random.nextInt(allParasites.size()));
     }
 
-
+    /// Stops the scheduler and simulation clock
     @Override
     public void stop() {
         // Ensure background tasks are shut down when the app exits
@@ -281,7 +283,9 @@ public class GardenController extends Application {
             simulationClock.stop();
         }
     }
-    private void pauseSimulation() {
+
+    /// Pauses the simulation and leaves it available to resume
+    public void pauseSimulation() {
         if (paused) return;
         paused = true;
         logger.info("Simulation paused");
@@ -289,13 +293,16 @@ public class GardenController extends Application {
         if (simulationClock != null) simulationClock.pause();
     }
 
-    private void resumeSimulation() {
+    /// Resumes the simulation from the paused state
+    public void resumeSimulation() {
         if (!paused) return;
         paused = false;
         logger.info("Simulation resumed");
         if (schedular != null) schedular.resume();
         if (simulationClock != null) simulationClock.resume();
     }
+
+    /// Clears the current simulation and builds a new one
     private void restartSimulation() {
         logger.info("Restarting simulation...");
 
@@ -318,6 +325,7 @@ public class GardenController extends Application {
         }
     }
 
+    /// Attaches the logger to be able to be displayed in the UI
     private void attachUiLogger() {
         LoggerContext ctx = (LoggerContext) org.apache.logging.log4j.LogManager.getContext(false);
         Configuration config = ctx.getConfiguration();
