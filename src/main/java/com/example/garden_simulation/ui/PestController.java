@@ -19,6 +19,7 @@ import org.apache.logging.log4j.Logger;
 import javafx.geometry.Insets;
 import javafx.scene.paint.Color;
 import java.util.List;
+import javafx.application.Platform;
 
 public class PestController {
     private static final Logger logger = LogManager.getLogger(PestController.class);
@@ -90,6 +91,7 @@ public class PestController {
         });
     }
     public void playGasEffect() {
+        Platform.runLater(() -> {
         if (!(gardenController.getGridPane().getParent() instanceof Pane parent)) return;
 
         Pane root = parent;
@@ -132,6 +134,7 @@ public class PestController {
         fadeOut.setToValue(0.0);
         fadeOut.setOnFinished(e -> root.getChildren().remove(gasPane));
         fadeOut.play();
+        });
     }
     public void startPestTreatment() {
         logger.info("Gardener controlls all the pests in the Garden");

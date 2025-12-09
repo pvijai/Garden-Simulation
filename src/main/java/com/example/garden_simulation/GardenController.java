@@ -15,6 +15,7 @@ import com.example.garden_simulation.ui.utilities.NewPlantDialog;
 import com.example.garden_simulation.ui.utilities.SimulationClock;
 
 import com.example.garden_simulation.ui.utilities.UiLog;
+import javafx.animation.PauseTransition;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
@@ -25,6 +26,7 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
+import javafx.util.Duration;
 import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -49,7 +51,7 @@ public class GardenController extends Application {
     private TempController tempController;
     private RainController rainController;
     private BorderPane rootPane;
-
+    private PestController pestController;
     private GardenGrid gridView;
     private SimulationClock simulationClock;
     private GertenSimulationAPI api;
@@ -110,7 +112,8 @@ public class GardenController extends Application {
         Map<Plant, GradientProgressBar> parasiteBars = new HashMap<>();
 
         rainController = new RainController(this, rootPane, waterSystem);
-        PestController pestController = new PestController(this, pestControlSystem);
+        pestController = new PestController(this, pestControlSystem);
+        pestControlSystem.setPestController(this.pestController);
         tempController = new TempController(tempControlSystem, grid);
 
         NewPlantDialog plantDialog = new NewPlantDialog(garden, logger, this::refreshGrid);
@@ -207,7 +210,8 @@ public class GardenController extends Application {
             // This will give a chance for the UI to show the pest tag on the attacked plants
             pestControlSystem.tickDay();
 
-
+            PauseTransition delay = new PauseTransition(Duration.seconds(15));
+            delay.setOnFinished(e -> {
             // one random API event per day, like the spec
             int eventType = random.nextInt(3); // 0 rain, 1 temp, 2 parasite
             //int eventType = 1;
@@ -255,6 +259,8 @@ public class GardenController extends Application {
             }
         });
 
+        delay.play();
+        });
         schedular.start();
     }
 
@@ -276,7 +282,7 @@ public class GardenController extends Application {
             simulationClock.stop();
         }
     }
-    private void pauseSimulation() {
+    public void pauseSimulation() {
         if (paused) return;
         paused = true;
         logger.info("Simulation paused");
@@ -284,7 +290,7 @@ public class GardenController extends Application {
         if (simulationClock != null) simulationClock.pause();
     }
 
-    private void resumeSimulation() {
+    public void resumeSimulation() {
         if (!paused) return;
         paused = false;
         logger.info("Simulation resumed");

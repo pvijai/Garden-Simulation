@@ -2,6 +2,7 @@ package com.example.garden_simulation.garden.pest_system;
 
 import com.example.garden_simulation.garden.Garden;
 import com.example.garden_simulation.garden.plants.Plant;
+import com.example.garden_simulation.ui.PestController;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -15,10 +16,15 @@ public class PestControlSystem {
     private static final Logger logger = LogManager.getLogger(PestControlSystem.class);
 
     private final Garden garden;
+    private PestController pestController;
 
     /// Constructor that takes a reference to the garden
     public PestControlSystem(Garden garden) {
         this.garden = garden;
+
+    }
+    public void setPestController(PestController pestController) {
+        this.pestController = pestController;
     }
 
     /// Applies a parasite attack on all the plants that are vulnerable to the given parasite
@@ -84,6 +90,8 @@ public class PestControlSystem {
 
         for (Pest pest : activePests) {
             releasePestKiller(pest);
+           if (pestController != null)
+            pestController.playGasEffect();
         }
 
         logger.info("Daily pest control finished.");
