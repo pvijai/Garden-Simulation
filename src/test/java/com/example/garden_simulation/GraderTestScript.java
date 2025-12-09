@@ -105,11 +105,11 @@ public class GraderTestScript {
             int parasiteEvents = 0;
             
             // Wait for first day to start (scheduler needs to complete initialization)
-            logger.info("Waiting for scheduler to begin first day...");
+            logger.info("Waiting for scheduler to begin ...");
             Thread.sleep(com.example.garden_simulation.Schedular.TICK_INTERVAL * 6 + 2000); // Wait for first day
             
             for (int day = 1; day <= 24; day++) {
-                logger.info("--- Waiting for Day {} to complete ---", day);
+                logger.info("--- Waiting for Day {}  ---", day);
                 
                 // Wait for the scheduler to complete this day
                 // Each day = 6 ticks = 6 * TICK_INTERVAL milliseconds
