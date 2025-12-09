@@ -1,0 +1,15 @@
+module:com.example.garden_simulation
+com.example.garden_simulation
+com.example.garden_simulation.api
+com.example.garden_simulation.garden
+com.example.garden_simulation.garden.pest_system
+com.example.garden_simulation.garden.plants
+com.example.garden_simulation.garden.plants.bushes
+com.example.garden_simulation.garden.plants.flowers
+com.example.garden_simulation.garden.plants.grass
+com.example.garden_simulation.garden.plants.succulents
+com.example.garden_simulation.garden.plants.trees
+com.example.garden_simulation.garden.temperature_system
+com.example.garden_simulation.garden.watering_system
+com.example.garden_simulation.ui
+com.example.garden_simulation.ui.utilities

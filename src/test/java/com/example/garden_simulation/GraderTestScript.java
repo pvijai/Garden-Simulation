@@ -9,9 +9,7 @@ import java.util.*;
 /**
  * Grader Test Script for Garden Simulation System
  * 
- * This script simulates exactly what the grader would use to test the system.
- * It follows the API specification from "Gardening System APIs.pdf":
- * 
+ * This script simulates exactly what the grader would use to test the system.*
  * <p><b>Operational Overview:</b></p>
  * <ul>
  *   <li>Upon calling initializeGarden(), the simulation's clock starts (beginning of first day)</li>
